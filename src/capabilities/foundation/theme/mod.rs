@@ -2,5 +2,7 @@
 mod theme;
 mod tokens;
 
-pub use theme::{install_theme, use_theme, Theme, ThemeVariant};
-pub use tokens::ThemeTokens;
+pub use theme::{
+    clear_token_overrides, install_theme, install_token_overrides, use_theme, Theme, ThemeVariant,
+};
+pub use tokens::{ThemeTokens, TokenOverrides};

@@ -1,6 +1,6 @@
 use gpui::*;
 
-use crate::capabilities::foundation::theme::tokens::ThemeTokens;
+use crate::capabilities::foundation::theme::tokens::{ThemeTokens, TokenOverrides};
 
 /// Theme variants
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -185,6 +185,14 @@ impl Theme {
         }
     }
 
+    /// Preset plus a partial host palette. Layout tokens stay on this theme.
+    pub fn with_overrides(&self, overrides: &TokenOverrides) -> Self {
+        Self {
+            variant: self.variant,
+            tokens: self.tokens.with_overrides(overrides),
+        }
+    }
+
     pub fn all() -> Vec<Theme> {
         vec![
             Self::dark(),
@@ -213,27 +221,78 @@ struct ThemeState(Theme);
 
 impl Global for ThemeState {}
 
+struct TokenOverrideState(TokenOverrides);
+
+impl Global for TokenOverrideState {}
+
 /// Install a theme for this application. Call early during app startup.
 ///
 /// Schedules a redraw of all windows so the new theme takes effect
-/// immediately instead of waiting for the next frame.
+/// immediately instead of waiting for the next frame. An already installed
+/// [`TokenOverrides`](crate::theme::TokenOverrides)
+/// stays in place, so hosts can switch light and dark presets without
+/// re-applying their brand colors.
 pub fn install_theme(cx: &mut App, theme: Theme) {
     cx.set_global(ThemeState(theme));
     cx.refresh_windows();
 }
 
+/// Merge host semantic colors onto the installed preset.
+///
+/// Components keep calling [`use_theme`]; they do not take a second theme
+/// argument. Pass [`TokenOverrides::default`](crate::theme::TokenOverrides::default)
+/// or [`clear_token_overrides`] to return to the preset palette.
+pub fn install_token_overrides(cx: &mut App, overrides: TokenOverrides) {
+    cx.set_global(TokenOverrideState(overrides));
+    cx.refresh_windows();
+}
+
+/// Drop host color overrides so [`use_theme`] returns the installed preset.
+pub fn clear_token_overrides(cx: &mut App) {
+    if cx.try_global::<TokenOverrideState>().is_some() {
+        cx.set_global(TokenOverrideState(TokenOverrides::default()));
+        cx.refresh_windows();
+    }
+}
+
 /// Access this application's current [`Theme`], falling back to `Theme::dark()`
 /// when none has been installed.
+///
+/// Host overrides installed with [`install_token_overrides`] replace the
+/// matching semantic colors. Radius, spacing, and type stay on the preset.
 pub fn use_theme(cx: &App) -> Theme {
-    cx.try_global::<ThemeState>()
+    let theme = cx
+        .try_global::<ThemeState>()
         .map(|state| state.0.clone())
-        .unwrap_or_else(Theme::dark)
+        .unwrap_or_else(Theme::dark);
+    match cx.try_global::<TokenOverrideState>() {
+        Some(state) if !state.0.is_empty() => theme.with_overrides(&state.0),
+        _ => theme,
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{install_theme, use_theme, Theme, ThemeVariant};
-    use gpui::TestApp;
+    use super::{
+        clear_token_overrides, install_theme, install_token_overrides, use_theme, Theme,
+        ThemeVariant,
+    };
+    use crate::capabilities::foundation::theme::tokens::TokenOverrides;
+    use gpui::{rgb, TestApp};
+
+    #[test]
+    fn with_overrides_replaces_only_selected_colors() {
+        let base = Theme::light();
+        let brand = rgb(0x112233).into();
+        let overridden = base.with_overrides(&TokenOverrides::new().primary(brand).ring(brand));
+
+        assert_eq!(overridden.variant, ThemeVariant::Light);
+        assert_eq!(overridden.tokens.primary, brand);
+        assert_eq!(overridden.tokens.ring, brand);
+        assert_eq!(overridden.tokens.background, base.tokens.background);
+        assert_eq!(overridden.tokens.radius_md, base.tokens.radius_md);
+        assert!(TokenOverrides::new().is_empty());
+    }
 
     #[gpui::test]
     fn themes_are_isolated_between_apps() {
@@ -245,5 +304,112 @@ mod tests {
 
         assert_eq!(first.read(|cx| use_theme(cx).variant), ThemeVariant::Light);
         assert_eq!(second.read(|cx| use_theme(cx).variant), ThemeVariant::Dark);
+    }
+
+    #[gpui::test]
+    fn token_overrides_survive_preset_changes_and_clear_to_current_preset() {
+        let mut app = TestApp::new();
+        let brand: gpui::Hsla = rgb(0x3366ff).into();
+
+        app.update(|cx| {
+            install_theme(cx, Theme::light());
+            install_token_overrides(cx, TokenOverrides::new().primary(brand));
+        });
+        let light = app.read(use_theme);
+        assert_eq!(light.variant, ThemeVariant::Light);
+        assert_eq!(light.tokens.primary, brand);
+        assert_eq!(light.tokens.background, Theme::light().tokens.background);
+
+        app.update(|cx| install_theme(cx, Theme::dark()));
+        let dark = app.read(use_theme);
+        assert_eq!(dark.variant, ThemeVariant::Dark);
+        assert_eq!(dark.tokens.primary, brand);
+        assert_ne!(dark.tokens.background, light.tokens.background);
+        assert_eq!(dark.tokens.background, Theme::dark().tokens.background);
+
+        app.update(clear_token_overrides);
+        assert_eq!(
+            app.read(|cx| format!("{:?}", use_theme(cx))),
+            format!("{:?}", Theme::dark())
+        );
+    }
+
+    #[gpui::test]
+    fn overrides_installed_before_a_theme_apply_to_fallback_and_next_preset() {
+        let mut app = TestApp::new();
+        let brand: gpui::Hsla = rgb(0x3366ff).into();
+
+        app.update(|cx| install_token_overrides(cx, TokenOverrides::new().primary(brand)));
+        let fallback = app.read(use_theme);
+        assert_eq!(fallback.variant, ThemeVariant::Dark);
+        assert_eq!(fallback.tokens.primary, brand);
+        assert_eq!(fallback.tokens.background, Theme::dark().tokens.background);
+
+        app.update(|cx| install_theme(cx, Theme::light()));
+        let installed = app.read(use_theme);
+        assert_eq!(installed.variant, ThemeVariant::Light);
+        assert_eq!(installed.tokens.primary, brand);
+        assert_eq!(
+            installed.tokens.background,
+            Theme::light().tokens.background
+        );
+    }
+
+    #[gpui::test]
+    fn installing_overrides_replaces_previous_set_and_default_restores_preset() {
+        let mut app = TestApp::new();
+        let brand: gpui::Hsla = rgb(0x3366ff).into();
+        let border = rgb(0x998877).into();
+
+        app.update(|cx| {
+            install_theme(cx, Theme::light());
+            install_token_overrides(cx, TokenOverrides::new().primary(brand).ring(brand));
+            install_token_overrides(cx, TokenOverrides::new().border(border));
+        });
+        let replaced = app.read(use_theme);
+        assert_eq!(replaced.tokens.border, border);
+        assert_eq!(replaced.tokens.primary, Theme::light().tokens.primary);
+        assert_eq!(replaced.tokens.ring, Theme::light().tokens.ring);
+
+        app.update(|cx| install_token_overrides(cx, TokenOverrides::default()));
+        assert_eq!(
+            app.read(|cx| format!("{:?}", use_theme(cx))),
+            format!("{:?}", Theme::light())
+        );
+    }
+
+    #[gpui::test]
+    fn replacing_and_clearing_overrides_does_not_affect_another_app() {
+        let mut first = TestApp::new();
+        let mut second = TestApp::new();
+        let first_brand = rgb(0x3366ff).into();
+        let second_brand = rgb(0xff6633).into();
+
+        first.update(|cx| {
+            install_theme(cx, Theme::light());
+            install_token_overrides(cx, TokenOverrides::new().primary(first_brand));
+        });
+        second.update(|cx| {
+            install_theme(cx, Theme::dark());
+            install_token_overrides(cx, TokenOverrides::new().primary(second_brand));
+        });
+        assert_eq!(first.read(|cx| use_theme(cx).tokens.primary), first_brand);
+        assert_eq!(second.read(|cx| use_theme(cx).tokens.primary), second_brand);
+
+        first.update(|cx| {
+            install_token_overrides(cx, TokenOverrides::new().ring(first_brand));
+            install_theme(cx, Theme::dark());
+            clear_token_overrides(cx);
+        });
+        assert_eq!(
+            first.read(|cx| use_theme(cx).tokens.primary),
+            Theme::dark().tokens.primary
+        );
+        assert_eq!(second.read(|cx| use_theme(cx).tokens.primary), second_brand);
+        assert_eq!(second.read(|cx| use_theme(cx).variant), ThemeVariant::Dark);
+
+        second.update(|cx| install_theme(cx, Theme::light()));
+        assert_eq!(second.read(|cx| use_theme(cx).tokens.primary), second_brand);
+        assert_eq!(first.read(|cx| use_theme(cx).variant), ThemeVariant::Dark);
     }
 }

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Host semantic colors via `TokenOverrides`, `Theme::with_overrides`, and
+  `install_token_overrides` / `clear_token_overrides`. `use_theme` merges the
+  overrides onto the active preset, and `install_theme` leaves them in place.
+
 - Tokenized virtual-table page requests, stale-result rejection and explicit
   failure completion; optional remote-search callbacks and per-column row
   comparators for `DataTable`/`DataGrid`. Replacing the comparator of the

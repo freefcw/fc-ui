@@ -20,7 +20,8 @@
 //!
 //! - **Theme System**: Design tokens across 18 preset themes with light and dark
 //!   variants; the active theme is installed explicitly via `theme::install_theme`
-//!   (the library does not track the system appearance automatically)
+//!   (the library does not track the system appearance automatically). Hosts remap
+//!   semantic colors with `theme::install_token_overrides` without replacing the preset
 //! - **Accessibility**: Keyboard support across controls, with tested AccessKit semantics for
 //!   Button, Checkbox, Select, Input, and Dialog
 //! - **Performance**: Optimized rendering with virtual scrolling for large datasets

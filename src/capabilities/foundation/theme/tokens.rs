@@ -1009,14 +1009,233 @@ impl ThemeTokens {
         }
         layers
     }
+
+    /// Copy these tokens and replace only the colors present in `overrides`.
+    /// Radius, spacing, type, and shadow geometry stay on the preset.
+    pub fn with_overrides(&self, overrides: &TokenOverrides) -> Self {
+        let mut tokens = self.clone();
+        apply_color_overrides(&mut tokens, overrides);
+        tokens
+    }
+}
+
+/// Partial semantic-color replacement for a host palette.
+///
+/// Install it with [`crate::theme::install_token_overrides`] so every component
+/// that calls [`crate::theme::use_theme`] sees the host colors on top of the
+/// active preset. Switching presets with `install_theme` keeps the overrides.
+#[derive(Clone, Debug, Default)]
+pub struct TokenOverrides {
+    pub background: Option<Hsla>,
+    pub foreground: Option<Hsla>,
+    pub card: Option<Hsla>,
+    pub card_foreground: Option<Hsla>,
+    pub popover: Option<Hsla>,
+    pub popover_foreground: Option<Hsla>,
+    pub muted: Option<Hsla>,
+    pub muted_foreground: Option<Hsla>,
+    pub accent: Option<Hsla>,
+    pub accent_foreground: Option<Hsla>,
+    pub primary: Option<Hsla>,
+    pub primary_foreground: Option<Hsla>,
+    pub secondary: Option<Hsla>,
+    pub secondary_foreground: Option<Hsla>,
+    pub destructive: Option<Hsla>,
+    pub destructive_foreground: Option<Hsla>,
+    pub border: Option<Hsla>,
+    pub input: Option<Hsla>,
+    pub ring: Option<Hsla>,
+}
+
+impl TokenOverrides {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.background.is_none()
+            && self.foreground.is_none()
+            && self.card.is_none()
+            && self.card_foreground.is_none()
+            && self.popover.is_none()
+            && self.popover_foreground.is_none()
+            && self.muted.is_none()
+            && self.muted_foreground.is_none()
+            && self.accent.is_none()
+            && self.accent_foreground.is_none()
+            && self.primary.is_none()
+            && self.primary_foreground.is_none()
+            && self.secondary.is_none()
+            && self.secondary_foreground.is_none()
+            && self.destructive.is_none()
+            && self.destructive_foreground.is_none()
+            && self.border.is_none()
+            && self.input.is_none()
+            && self.ring.is_none()
+    }
+
+    pub fn background(mut self, color: impl Into<Hsla>) -> Self {
+        self.background = Some(color.into());
+        self
+    }
+
+    pub fn foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.foreground = Some(color.into());
+        self
+    }
+
+    pub fn card(mut self, color: impl Into<Hsla>) -> Self {
+        self.card = Some(color.into());
+        self
+    }
+
+    pub fn card_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.card_foreground = Some(color.into());
+        self
+    }
+
+    pub fn popover(mut self, color: impl Into<Hsla>) -> Self {
+        self.popover = Some(color.into());
+        self
+    }
+
+    pub fn popover_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.popover_foreground = Some(color.into());
+        self
+    }
+
+    pub fn muted(mut self, color: impl Into<Hsla>) -> Self {
+        self.muted = Some(color.into());
+        self
+    }
+
+    pub fn muted_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.muted_foreground = Some(color.into());
+        self
+    }
+
+    pub fn accent(mut self, color: impl Into<Hsla>) -> Self {
+        self.accent = Some(color.into());
+        self
+    }
+
+    pub fn accent_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.accent_foreground = Some(color.into());
+        self
+    }
+
+    pub fn primary(mut self, color: impl Into<Hsla>) -> Self {
+        self.primary = Some(color.into());
+        self
+    }
+
+    pub fn primary_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.primary_foreground = Some(color.into());
+        self
+    }
+
+    pub fn secondary(mut self, color: impl Into<Hsla>) -> Self {
+        self.secondary = Some(color.into());
+        self
+    }
+
+    pub fn secondary_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.secondary_foreground = Some(color.into());
+        self
+    }
+
+    pub fn destructive(mut self, color: impl Into<Hsla>) -> Self {
+        self.destructive = Some(color.into());
+        self
+    }
+
+    pub fn destructive_foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.destructive_foreground = Some(color.into());
+        self
+    }
+
+    pub fn border(mut self, color: impl Into<Hsla>) -> Self {
+        self.border = Some(color.into());
+        self
+    }
+
+    pub fn input(mut self, color: impl Into<Hsla>) -> Self {
+        self.input = Some(color.into());
+        self
+    }
+
+    pub fn ring(mut self, color: impl Into<Hsla>) -> Self {
+        self.ring = Some(color.into());
+        self
+    }
+}
+
+fn apply_color_overrides(tokens: &mut ThemeTokens, overrides: &TokenOverrides) {
+    if let Some(color) = overrides.background {
+        tokens.background = color;
+    }
+    if let Some(color) = overrides.foreground {
+        tokens.foreground = color;
+    }
+    if let Some(color) = overrides.card {
+        tokens.card = color;
+    }
+    if let Some(color) = overrides.card_foreground {
+        tokens.card_foreground = color;
+    }
+    if let Some(color) = overrides.popover {
+        tokens.popover = color;
+    }
+    if let Some(color) = overrides.popover_foreground {
+        tokens.popover_foreground = color;
+    }
+    if let Some(color) = overrides.muted {
+        tokens.muted = color;
+    }
+    if let Some(color) = overrides.muted_foreground {
+        tokens.muted_foreground = color;
+    }
+    if let Some(color) = overrides.accent {
+        tokens.accent = color;
+    }
+    if let Some(color) = overrides.accent_foreground {
+        tokens.accent_foreground = color;
+    }
+    if let Some(color) = overrides.primary {
+        tokens.primary = color;
+    }
+    if let Some(color) = overrides.primary_foreground {
+        tokens.primary_foreground = color;
+    }
+    if let Some(color) = overrides.secondary {
+        tokens.secondary = color;
+    }
+    if let Some(color) = overrides.secondary_foreground {
+        tokens.secondary_foreground = color;
+    }
+    if let Some(color) = overrides.destructive {
+        tokens.destructive = color;
+    }
+    if let Some(color) = overrides.destructive_foreground {
+        tokens.destructive_foreground = color;
+    }
+    if let Some(color) = overrides.border {
+        tokens.border = color;
+    }
+    if let Some(color) = overrides.input {
+        tokens.input = color;
+    }
+    if let Some(color) = overrides.ring {
+        tokens.ring = color;
+    }
 }
 
 #[cfg(test)]
 mod tests {
     // Precise imports instead of `super::*`: the parent module glob-imports
     // gpui, whose `test` attribute would clash with the built-in `#[test]`.
-    use super::ThemeTokens;
-    use gpui::{hsla, px, rgb};
+    use super::{ThemeTokens, TokenOverrides};
+    use gpui::{hsla, point, px, rgb, BoxShadow};
     use std::hash::{DefaultHasher, Hash, Hasher};
     use std::time::Duration;
 
@@ -1176,5 +1395,184 @@ mod tests {
             assert_eq!(tokens.leading_relaxed, 1.625);
             assert_eq!(tokens.leading_loose, 2.0);
         }
+    }
+    #[test]
+    fn overrides_apply_each_semantic_color_to_its_matching_token() {
+        let colors = [
+            hsla(0.01, 0.8, 0.5, 1.0),
+            hsla(0.02, 0.8, 0.5, 1.0),
+            hsla(0.03, 0.8, 0.5, 1.0),
+            hsla(0.04, 0.8, 0.5, 1.0),
+            hsla(0.05, 0.8, 0.5, 1.0),
+            hsla(0.06, 0.8, 0.5, 1.0),
+            hsla(0.07, 0.8, 0.5, 1.0),
+            hsla(0.08, 0.8, 0.5, 1.0),
+            hsla(0.09, 0.8, 0.5, 1.0),
+            hsla(0.10, 0.8, 0.5, 1.0),
+            hsla(0.11, 0.8, 0.5, 1.0),
+            hsla(0.12, 0.8, 0.5, 1.0),
+            hsla(0.13, 0.8, 0.5, 1.0),
+            hsla(0.14, 0.8, 0.5, 1.0),
+            hsla(0.15, 0.8, 0.5, 1.0),
+            hsla(0.16, 0.8, 0.5, 1.0),
+            hsla(0.17, 0.8, 0.5, 1.0),
+            hsla(0.18, 0.8, 0.5, 1.0),
+            hsla(0.19, 0.8, 0.5, 1.0),
+        ];
+        let overrides = TokenOverrides::new()
+            .background(colors[0])
+            .foreground(colors[1])
+            .card(colors[2])
+            .card_foreground(colors[3])
+            .popover(colors[4])
+            .popover_foreground(colors[5])
+            .muted(colors[6])
+            .muted_foreground(colors[7])
+            .accent(colors[8])
+            .accent_foreground(colors[9])
+            .primary(colors[10])
+            .primary_foreground(colors[11])
+            .secondary(colors[12])
+            .secondary_foreground(colors[13])
+            .destructive(colors[14])
+            .destructive_foreground(colors[15])
+            .border(colors[16])
+            .input(colors[17])
+            .ring(colors[18]);
+
+        assert!(!overrides.is_empty());
+        let applied = ThemeTokens::light().with_overrides(&overrides);
+        assert_eq!(applied.background, colors[0]);
+        assert_eq!(applied.foreground, colors[1]);
+        assert_eq!(applied.card, colors[2]);
+        assert_eq!(applied.card_foreground, colors[3]);
+        assert_eq!(applied.popover, colors[4]);
+        assert_eq!(applied.popover_foreground, colors[5]);
+        assert_eq!(applied.muted, colors[6]);
+        assert_eq!(applied.muted_foreground, colors[7]);
+        assert_eq!(applied.accent, colors[8]);
+        assert_eq!(applied.accent_foreground, colors[9]);
+        assert_eq!(applied.primary, colors[10]);
+        assert_eq!(applied.primary_foreground, colors[11]);
+        assert_eq!(applied.secondary, colors[12]);
+        assert_eq!(applied.secondary_foreground, colors[13]);
+        assert_eq!(applied.destructive, colors[14]);
+        assert_eq!(applied.destructive_foreground, colors[15]);
+        assert_eq!(applied.border, colors[16]);
+        assert_eq!(applied.input, colors[17]);
+        assert_eq!(applied.ring, colors[18]);
+    }
+
+    #[test]
+    fn individual_overrides_preserve_other_colors_and_custom_layout() {
+        let shadow = BoxShadow {
+            offset: point(px(71.0), px(72.0)),
+            blur_radius: px(73.0),
+            spread_radius: px(74.0),
+            inset: true,
+            color: hsla(0.7, 0.8, 0.9, 0.6),
+        };
+        let base = ThemeTokens {
+            radius_sm: px(81.0),
+            radius_md: px(82.0),
+            radius_lg: px(83.0),
+            radius_xl: px(84.0),
+            shadow_xs: shadow.clone(),
+            shadow_sm: shadow.clone(),
+            shadow_md: shadow.clone(),
+            shadow_lg: shadow.clone(),
+            shadow_xl: shadow,
+            ring_offset: px(85.0),
+            transition_fast: Duration::from_millis(801),
+            transition_base: Duration::from_millis(802),
+            transition_slow: Duration::from_millis(803),
+            font_family: "sentinel-ui".into(),
+            font_mono: "sentinel-mono".into(),
+            spacing_1: px(101.0),
+            spacing_2: px(102.0),
+            spacing_3: px(103.0),
+            spacing_4: px(104.0),
+            spacing_5: px(105.0),
+            spacing_6: px(106.0),
+            spacing_8: px(108.0),
+            spacing_10: px(110.0),
+            spacing_12: px(112.0),
+            spacing_16: px(116.0),
+            duration_fastest: Duration::from_millis(901),
+            duration_faster: Duration::from_millis(902),
+            duration_fast: Duration::from_millis(903),
+            duration_normal: Duration::from_millis(904),
+            duration_slow: Duration::from_millis(905),
+            duration_slower: Duration::from_millis(906),
+            duration_slowest: Duration::from_millis(907),
+            z_dropdown: 2001,
+            z_sticky: 2002,
+            z_modal: 2003,
+            z_popover: 2004,
+            z_tooltip: 2005,
+            text_xs: px(51.0),
+            text_sm: px(52.0),
+            text_base: px(53.0),
+            text_lg: px(54.0),
+            text_xl: px(55.0),
+            text_2xl: px(56.0),
+            text_3xl: px(57.0),
+            text_4xl: px(58.0),
+            text_5xl: px(59.0),
+            leading_none: 2.1,
+            leading_tight: 2.2,
+            leading_snug: 2.3,
+            leading_normal: 2.4,
+            leading_relaxed: 2.5,
+            leading_loose: 2.6,
+            ..ThemeTokens::light()
+        };
+
+        assert!(TokenOverrides::new().is_empty());
+        assert!(TokenOverrides::default().is_empty());
+        assert_eq!(
+            format!("{:?}", base.with_overrides(&TokenOverrides::default())),
+            format!("{base:?}")
+        );
+
+        // Test one field at a time so no other populated field can hide an
+        // omission in is_empty, a swapped builder, or an unintended mutation.
+        macro_rules! assert_single_override {
+            ($field:ident, $hue:literal) => {{
+                let color = hsla($hue, 0.8, 0.5, 1.0);
+                let overrides = TokenOverrides::new().$field(color);
+                assert_eq!(overrides.$field, Some(color), stringify!($field));
+                assert!(!overrides.is_empty(), stringify!($field));
+                let mut expected = base.clone();
+                expected.$field = color;
+                // ThemeTokens has no PartialEq; compare its complete Debug
+                // representation, as the existing preset snapshot test does.
+                assert_eq!(
+                    format!("{:?}", base.with_overrides(&overrides)),
+                    format!("{expected:?}"),
+                    stringify!($field)
+                );
+            }};
+        }
+
+        assert_single_override!(background, 0.01);
+        assert_single_override!(foreground, 0.02);
+        assert_single_override!(card, 0.03);
+        assert_single_override!(card_foreground, 0.04);
+        assert_single_override!(popover, 0.05);
+        assert_single_override!(popover_foreground, 0.06);
+        assert_single_override!(muted, 0.07);
+        assert_single_override!(muted_foreground, 0.08);
+        assert_single_override!(accent, 0.09);
+        assert_single_override!(accent_foreground, 0.10);
+        assert_single_override!(primary, 0.11);
+        assert_single_override!(primary_foreground, 0.12);
+        assert_single_override!(secondary, 0.13);
+        assert_single_override!(secondary_foreground, 0.14);
+        assert_single_override!(destructive, 0.15);
+        assert_single_override!(destructive_foreground, 0.16);
+        assert_single_override!(border, 0.17);
+        assert_single_override!(input, 0.18);
+        assert_single_override!(ring, 0.19);
     }
 }
