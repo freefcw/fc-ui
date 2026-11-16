@@ -2,10 +2,10 @@
 
 use crate::capabilities::controls::input_state::InputBuilderConfig;
 pub use crate::capabilities::controls::input_state::{
-    wire_actions, Backspace, Copy, Cut, Delete, End, Enter, Escape, Home, InputEvent, InputMask,
-    InputState, InputType, Left, Paste, Right, SelectAll, SelectLeft, SelectRight, SelectWordLeft,
-    SelectWordRight, ShiftTab, Tab, ValidationCode, ValidationError, ValidationRules, WordLeft,
-    WordRight,
+    apply_field_semantics, input_field_semantics, wire_actions, Backspace, Copy, Cut, Delete, End,
+    Enter, Escape, Home, InputEvent, InputMask, InputState, InputType, Left, Paste, Right,
+    SelectAll, SelectLeft, SelectRight, SelectWordLeft, SelectWordRight, ShiftTab, Tab,
+    ValidationCode, ValidationError, ValidationRules, WordLeft, WordRight,
 };
 use crate::capabilities::controls::validation::{validation_footer, CharacterCount, FooterMessage};
 use crate::capabilities::foundation::theme::use_theme;
@@ -579,17 +579,6 @@ impl Styled for Input {
     }
 }
 
-/// ARIA attributes derived from the input state during render.
-struct InputAria {
-    role: Role,
-    label: Option<SharedString>,
-    description: Option<SharedString>,
-    placeholder: SharedString,
-    value: SharedString,
-    required: bool,
-    invalid: bool,
-}
-
 impl Input {
     /// Push builder-owned configuration into the state before assembly.
     ///
@@ -637,28 +626,6 @@ impl Input {
         }
         state.read(cx).shake_count
     }
-
-    /// Snapshot of the ARIA attributes derived from the state.
-    fn aria_snapshot(state: &InputState, has_error: bool) -> InputAria {
-        let value: SharedString = if state.masked {
-            "•".repeat(state.content.chars().count()).into()
-        } else {
-            state.content.clone()
-        };
-        InputAria {
-            role: if state.input_type == InputType::Password {
-                Role::PasswordInput
-            } else {
-                Role::TextInput
-            },
-            label: state.aria_label.clone(),
-            description: state.aria_description.clone(),
-            placeholder: state.placeholder.clone(),
-            value,
-            required: state.validation_rules.required,
-            invalid: has_error,
-        }
-    }
 }
 
 impl RenderOnce for Input {
@@ -700,7 +667,7 @@ impl RenderOnce for Input {
         let max_length = input_state.validation_rules.max_length;
         let is_focused = input_state.focus_handle(cx).is_focused(window);
         let is_masked = input_state.masked;
-        let aria = Self::aria_snapshot(input_state, has_error);
+        let semantics = input_field_semantics(input_state, None, has_error);
 
         let shake_count = Self::take_shake_frame(&self.state, cx);
 
@@ -722,20 +689,8 @@ impl RenderOnce for Input {
             .w_full()
             .gap(px(4.0))
             .child({
-                let input_container = wire_actions(&self.state, window, cx)
-                    .role(aria.role)
-                    .when_some(aria.label, |this, label| this.aria_label(label))
-                    .when_some(aria.description, |this, description| {
-                        this.aria_description(description)
-                    })
-                    .aria_value(aria.value)
-                    .aria_placeholder(aria.placeholder)
-                    .aria_disabled(disabled)
-                    .aria_required(aria.required)
-                    .when(aria.invalid, |this| {
-                        this.aria_invalid(gpui::accesskit::Invalid::True)
-                    })
-                    .child(
+                let input_container =
+                    apply_field_semantics(wire_actions(&self.state, window, cx), semantics).child(
                         HStack::new()
                             .h(height)
                             .w_full()
@@ -794,6 +749,7 @@ impl RenderOnce for Input {
                             .when(self.password, |h| {
                                 h.child(
                                     div()
+                                        .debug_selector(|| "input-password-toggle".into())
                                         .px(px(4.0))
                                         .py(px(4.0))
                                         .rounded(px(4.0))

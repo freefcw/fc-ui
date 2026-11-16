@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`Required`, `MinLength`, `MaxLength`, `MinValue`, `MaxValue`, `Pattern`,
   `InvalidPattern`, `Format`, `Custom`) while `message` stays the existing
   English sentence.
+- `input_field_semantics`, `textarea_field_semantics`, and
+  `apply_field_semantics` next to `wire_actions`. Custom shells get the same
+  role, label, masked password value, placeholder, disabled, required, and
+  invalid attributes as `Input` and `Textarea`, which now call the helpers.
+  Password semantics stay masked even when the visibility toggle reveals
+  the text visually.
 
 - Tokenized virtual-table page requests, stale-result rejection and explicit
   failure completion; optional remote-search callbacks and per-column row

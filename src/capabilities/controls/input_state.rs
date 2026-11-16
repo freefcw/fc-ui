@@ -27,6 +27,7 @@ use crate::capabilities::controls::validation;
 // The canonical definitions live in `controls::validation` so that
 // `TextareaState` shares the exact same machinery; they are re-exported here
 // to preserve the long-standing `input_state::ValidationRules` public path.
+pub use crate::capabilities::controls::field_semantics::{apply_field_semantics, FieldSemantics};
 pub use crate::capabilities::controls::validation::{
     ValidationCode, ValidationError, ValidationRules,
 };
@@ -1992,6 +1993,42 @@ impl Focusable for InputState {
 
 use regex;
 
+/// Semantics for a custom shell around this input.
+///
+/// `label_override` replaces [`InputState::aria_label`] when the visible label
+/// lives outside the state. Password values stay masked in accessibility
+/// semantics even when the user reveals the text visually. `invalid` is the
+/// shell's error flag, including a validation error already stored on the state
+/// or an error the host tracks itself.
+pub fn input_field_semantics(
+    state: &InputState,
+    label_override: Option<&str>,
+    invalid: bool,
+) -> FieldSemantics {
+    let value: SharedString = if state.input_type == InputType::Password || state.masked {
+        "•".repeat(state.content.chars().count()).into()
+    } else {
+        state.content.clone()
+    };
+    let label = label_override
+        .map(SharedString::from)
+        .or(state.aria_label.clone());
+    FieldSemantics {
+        role: if state.input_type == InputType::Password {
+            Role::PasswordInput
+        } else {
+            Role::TextInput
+        },
+        label,
+        description: state.aria_description.clone(),
+        placeholder: state.placeholder.clone(),
+        value,
+        disabled: state.disabled,
+        required: state.validation_rules.required,
+        invalid,
+    }
+}
+
 /// Wire a bare [`InputState`] into a custom container with full keyboard
 /// editing, using the same wiring the `Input` component applies to its shell.
 ///
@@ -2100,6 +2137,97 @@ mod tests {
             assert!(state.disabled);
             assert!(state.select_on_focus);
             assert!(!state.trim_on_blur);
+        });
+    }
+
+    #[gpui::test]
+    fn field_semantics_mask_passwords_and_keep_required() {
+        let mut app = TestApp::new();
+        app.update(|cx| install_theme(cx, Theme::light()));
+        let state = app.update(|cx| {
+            cx.new(|cx| {
+                InputState::new(cx)
+                    .input_type(InputType::Password)
+                    .value("secret")
+                    .required(true)
+            })
+        });
+
+        app.update(|cx| {
+            let state = state.read(cx);
+            let semantics = input_field_semantics(state, Some("API token"), true);
+            assert_eq!(semantics.role, Role::PasswordInput);
+            assert_eq!(semantics.label.as_deref(), Some("API token"));
+            assert_eq!(semantics.value.as_ref(), "••••••");
+            assert!(semantics.required);
+            assert!(semantics.invalid);
+            assert_eq!(state.content(), "secret");
+        });
+    }
+
+    #[gpui::test]
+    fn field_semantics_never_reveal_passwords_when_display_masking_changes() {
+        let mut app = TestApp::new();
+        let state = app.update(|cx| {
+            cx.new(|cx| {
+                InputState::new(cx)
+                    .input_type(InputType::Password)
+                    .value("密钥🔑é")
+            })
+        });
+
+        for masked in [true, false, true] {
+            app.update(|cx| {
+                state.update(cx, |state, cx| state.set_masked(masked, cx));
+                let state = state.read(cx);
+                let semantics = input_field_semantics(state, None, false);
+                assert_eq!(semantics.role, Role::PasswordInput);
+                assert_eq!(semantics.value.as_ref(), "••••");
+                assert_eq!(state.content(), "密钥🔑é");
+                assert_eq!(state.masked(), masked);
+            });
+        }
+    }
+
+    #[gpui::test]
+    fn field_semantics_preserve_state_metadata_and_allow_a_label_override() {
+        let mut app = TestApp::new();
+        let state = app.update(|cx| {
+            cx.new(|cx| {
+                let mut state = InputState::new(cx)
+                    .value("hello 世界")
+                    .placeholder("Enter a name")
+                    .required(true)
+                    .disabled(true);
+                state.aria_label = Some("State label".into());
+                state.aria_description = Some("State description".into());
+                state
+            })
+        });
+
+        app.update(|cx| {
+            let state = state.read(cx);
+            let semantics = input_field_semantics(state, None, false);
+            assert_eq!(semantics.role, Role::TextInput);
+            assert_eq!(semantics.label.as_deref(), Some("State label"));
+            assert_eq!(semantics.description.as_deref(), Some("State description"));
+            assert_eq!(semantics.placeholder.as_ref(), "Enter a name");
+            assert_eq!(semantics.value.as_ref(), "hello 世界");
+            assert!(semantics.disabled);
+            assert!(semantics.required);
+            assert!(!semantics.invalid);
+
+            let overridden = input_field_semantics(state, Some("Host label"), true);
+            assert_eq!(overridden.label.as_deref(), Some("Host label"));
+            assert!(overridden.invalid);
+            assert_eq!(state.aria_label(), Some("State label"));
+        });
+
+        app.update(|cx| {
+            state.update(cx, |state, cx| state.set_masked(true, cx));
+            let semantics = input_field_semantics(state.read(cx), None, false);
+            assert_eq!(semantics.role, Role::TextInput);
+            assert_eq!(semantics.value.as_ref(), "••••••••");
         });
     }
 

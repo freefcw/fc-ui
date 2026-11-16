@@ -11,6 +11,7 @@ use crate::capabilities::controls::edit_core::{
     self, attach_action_handlers, impl_shared_edit_builders, BuilderOverride, DeletionPlan,
     EditCore, HasCaretBlink, Motion,
 };
+pub use crate::capabilities::controls::field_semantics::{apply_field_semantics, FieldSemantics};
 use crate::capabilities::controls::text_util;
 use crate::capabilities::controls::validation;
 pub use crate::capabilities::controls::validation::{
@@ -1429,6 +1430,29 @@ impl Element for TextareaTextElement {
             }
             state.sync_focus_state(is_focused, window, cx);
         });
+    }
+}
+
+/// Semantics for a custom shell around this textarea.
+///
+/// The label and description are passed in because `Textarea` keeps them on
+/// the component, not on the state. `invalid` covers both a stored validation
+/// error and an error flag the host tracks itself.
+pub fn textarea_field_semantics(
+    state: &TextareaState,
+    label: Option<SharedString>,
+    description: Option<SharedString>,
+    invalid: bool,
+) -> FieldSemantics {
+    FieldSemantics {
+        role: Role::MultilineTextInput,
+        label,
+        description,
+        placeholder: state.placeholder.clone(),
+        value: state.content.clone(),
+        disabled: state.disabled,
+        required: state.validation_rules.required,
+        invalid,
     }
 }
 

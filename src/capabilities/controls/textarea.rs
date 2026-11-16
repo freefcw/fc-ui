@@ -4,7 +4,9 @@ use crate::capabilities::controls::input::InputVariant;
 pub use crate::capabilities::controls::textarea_state::wire_actions;
 use crate::capabilities::controls::textarea_state::TextareaEvent;
 use crate::capabilities::controls::textarea_state::TextareaState;
-use crate::capabilities::controls::textarea_state::{ValidationError, ValidationRules};
+use crate::capabilities::controls::textarea_state::{
+    apply_field_semantics, textarea_field_semantics, ValidationError, ValidationRules,
+};
 pub use crate::capabilities::controls::validation::TextValidationRules;
 use crate::capabilities::controls::validation::{validation_footer, CharacterCount, FooterMessage};
 use crate::capabilities::foundation::theme::use_theme;
@@ -387,7 +389,6 @@ impl RenderOnce for Textarea {
 
         self.install_event_subscription(cx);
         let disabled = self.state.read(cx).disabled;
-        let placeholder = self.state.read(cx).placeholder.clone();
 
         let (validation_error, success_message, content_length, max_length, has_value, composing) = {
             let state = self.state.read(cx);
@@ -442,53 +443,46 @@ impl RenderOnce for Textarea {
             max: max_length,
         });
 
-        let field = wire_actions(&self.state, window, cx)
-            .debug_selector(|| "textarea-field".into())
-            .role(Role::MultilineTextInput)
-            .when_some(self.aria_label.clone(), |this, label| {
-                this.aria_label(label)
-            })
-            .when_some(self.aria_description.clone(), |this, description| {
-                this.aria_description(description)
-            })
-            .aria_value(self.state.read(cx).content.clone())
-            .aria_placeholder(placeholder)
-            .aria_disabled(disabled)
-            .aria_required(self.state.read(cx).validation_rules.required)
-            .when(has_error, |this| {
-                this.aria_invalid(gpui::accesskit::Invalid::True)
-            })
-            .w_full()
-            .h(height)
-            .flex_shrink_0()
-            .when(self.auto_grow, |this| this.min_h(height))
-            .px(px(12.0))
-            .py(px(8.0))
-            .bg(bg_color)
-            .border_1()
-            .border_color(border_color)
-            .rounded(theme.tokens.radius_md)
-            .text_size(px(14.0))
-            .font_family(theme.tokens.font_mono.clone())
-            .text_color(text_color)
-            .when(!disabled, |this| {
-                this.hover(|style| {
-                    style.border_color(if has_error {
-                        theme.tokens.destructive
-                    } else {
-                        theme.tokens.ring
-                    })
-                })
-            })
-            .when(is_focused && !disabled, |this| {
-                this.border_color(if has_error {
+        let field = apply_field_semantics(
+            wire_actions(&self.state, window, cx).debug_selector(|| "textarea-field".into()),
+            textarea_field_semantics(
+                self.state.read(cx),
+                self.aria_label.clone(),
+                self.aria_description.clone(),
+                has_error,
+            ),
+        )
+        .w_full()
+        .h(height)
+        .flex_shrink_0()
+        .when(self.auto_grow, |this| this.min_h(height))
+        .px(px(12.0))
+        .py(px(8.0))
+        .bg(bg_color)
+        .border_1()
+        .border_color(border_color)
+        .rounded(theme.tokens.radius_md)
+        .text_size(px(14.0))
+        .font_family(theme.tokens.font_mono.clone())
+        .text_color(text_color)
+        .when(!disabled, |this| {
+            this.hover(|style| {
+                style.border_color(if has_error {
                     theme.tokens.destructive
                 } else {
                     theme.tokens.ring
                 })
             })
-            .when(!disabled, |this| this.cursor(gpui::CursorStyle::IBeam))
-            .child(self.state.clone());
+        })
+        .when(is_focused && !disabled, |this| {
+            this.border_color(if has_error {
+                theme.tokens.destructive
+            } else {
+                theme.tokens.ring
+            })
+        })
+        .when(!disabled, |this| this.cursor(gpui::CursorStyle::IBeam))
+        .child(self.state.clone());
 
         if has_footer {
             VStack::new()
