@@ -23,7 +23,7 @@
 //!   (the library does not track the system appearance automatically). Hosts remap
 //!   semantic colors with `theme::install_token_overrides` without replacing the preset
 //! - **Accessibility**: Keyboard support across controls, with tested AccessKit semantics for
-//!   Button, Checkbox, Select, Input, and Dialog
+//!   Button, Checkbox, Select, Input, Textarea, NumberStepper, and Dialog
 //! - **Performance**: Optimized rendering with virtual scrolling for large datasets
 //! - **Animation**: Smooth, professional animations using spring physics and easing curves
 //! - **Type Safety**: Strong typing throughout with compile-time guarantees

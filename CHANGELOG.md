@@ -56,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The tested accessibility list now includes Textarea and NumberStepper.
+  Those checks were already in the suite; the public docs match them.
 - `ValidationError` construction now includes `code`. Use
   `ValidationError::new` or `ValidationError::custom` instead of a struct
   literal (breaking). Built-in English messages are unchanged.

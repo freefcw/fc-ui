@@ -106,6 +106,8 @@ The accessibility feature is enabled by default. The following components curren
 | Checkbox | Role, label, checked, mixed, disabled states |
 | Select | Role, label, selected value or placeholder, expanded state, list/option hierarchy, disabled state, expand/collapse/select actions |
 | Input | Text/password roles, label, description, value, placeholder, required, invalid, disabled states |
+| Textarea | Multiline role, label, description, value, placeholder, required, invalid, disabled states |
+| NumberStepper | Group name, visible value label, decrement and increment button names, disabled state |
 | Dialog | Modal role, title, description, readable close-button label, content and footer preserved across redraws |
 
 Other components may provide keyboard interaction but do not yet carry the same screen-reader support guarantee. Coverage is being expanded component by component.
