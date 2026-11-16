@@ -263,10 +263,7 @@ impl Textarea {
             let validator = custom_validator.clone();
             rules.custom_validator = Some(Arc::new(move |value| match validator(value) {
                 Ok(()) => Ok(()),
-                Err(message) => Err(ValidationError {
-                    message: message.into(),
-                    field_name: None,
-                }),
+                Err(message) => Err(ValidationError::custom(message)),
             }));
         }
 

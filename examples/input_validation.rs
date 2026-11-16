@@ -158,10 +158,9 @@ impl ValidationDemoApp {
 
         if !password.is_empty() && !confirm.is_empty() && password != confirm {
             self.confirm_password_input.update(cx, |state, cx| {
-                state.validation_error = Some(fc_ui::components::input::ValidationError {
-                    message: "Passwords do not match".into(),
-                    field_name: None,
-                });
+                state.validation_error = Some(fc_ui::components::input::ValidationError::custom(
+                    "Passwords do not match",
+                ));
                 cx.notify();
             });
         }

@@ -13,11 +13,62 @@ use crate::capabilities::layout::HStack;
 pub type ValidationCallback = Arc<dyn Fn(&str) -> Result<(), ValidationError>>;
 pub type TextTransformer = Arc<dyn Fn(&str) -> String>;
 
-/// Validation result with error message
-#[derive(Debug, Clone)]
+/// Stable reason a built-in validation rule failed.
+///
+/// Hosts localize from this code. [`ValidationError::message`] stays the
+/// English sentence the control footer already shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValidationCode {
+    /// Required field was empty or whitespace.
+    Required,
+    /// Value is shorter than `min_length`.
+    MinLength,
+    /// Value is longer than `max_length`.
+    MaxLength,
+    /// Numeric value is below `min_value`.
+    MinValue,
+    /// Numeric value is above `max_value`.
+    MaxValue,
+    /// Value failed the configured regular expression.
+    Pattern,
+    /// The configured regular expression itself did not compile.
+    InvalidPattern,
+    /// A typed input (email, url, number, phone, date, time, card) was malformed.
+    Format,
+    /// A caller-supplied validator rejected the value.
+    Custom,
+}
+
+/// Validation result with a stable code and an English message.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValidationError {
+    pub code: ValidationCode,
     pub message: SharedString,
     pub field_name: Option<SharedString>,
+}
+
+impl ValidationError {
+    pub fn new(
+        code: ValidationCode,
+        message: impl Into<SharedString>,
+        field_name: Option<SharedString>,
+    ) -> Self {
+        Self {
+            code,
+            message: message.into(),
+            field_name,
+        }
+    }
+
+    /// Caller-supplied validator failure. The message is already the text to show.
+    pub fn custom(message: impl Into<SharedString>) -> Self {
+        Self::new(ValidationCode::Custom, message, None)
+    }
+
+    pub fn with_field_name(mut self, field_name: impl Into<SharedString>) -> Self {
+        self.field_name = Some(field_name.into());
+        self
+    }
 }
 
 /// Input validation rules
@@ -181,10 +232,11 @@ pub(crate) fn check_required_empty(
     field_name: Option<SharedString>,
 ) -> Option<Result<(), ValidationError>> {
     if required && value.trim().is_empty() {
-        return Some(Err(ValidationError {
-            message: "This field is required".into(),
+        return Some(Err(ValidationError::new(
+            ValidationCode::Required,
+            "This field is required",
             field_name,
-        }));
+        )));
     }
     if !required && value.trim().is_empty() {
         return Some(Ok(()));
@@ -210,35 +262,39 @@ pub(crate) fn check_text_constraints(
 ) -> Result<(), ValidationError> {
     if let Some(min_length) = rules.min_length {
         if value.chars().count() < min_length {
-            return Err(ValidationError {
-                message: format!("Must be at least {} characters", min_length).into(),
+            return Err(ValidationError::new(
+                ValidationCode::MinLength,
+                format!("Must be at least {} characters", min_length),
                 field_name,
-            });
+            ));
         }
     }
 
     if let Some(max_length) = rules.max_length {
         if value.chars().count() > max_length {
-            return Err(ValidationError {
-                message: format!("Must be no more than {} characters", max_length).into(),
+            return Err(ValidationError::new(
+                ValidationCode::MaxLength,
+                format!("Must be no more than {} characters", max_length),
                 field_name,
-            });
+            ));
         }
     }
 
     if let Some(pattern) = rules.pattern {
         match regex::Regex::new(pattern) {
             Ok(regex) if !regex.is_match(value) => {
-                return Err(ValidationError {
-                    message: "Value does not match the required pattern".into(),
+                return Err(ValidationError::new(
+                    ValidationCode::Pattern,
+                    "Value does not match the required pattern",
                     field_name,
-                });
+                ));
             }
             Err(_) => {
-                return Err(ValidationError {
-                    message: "Invalid validation pattern".into(),
+                return Err(ValidationError::new(
+                    ValidationCode::InvalidPattern,
+                    "Invalid validation pattern",
                     field_name,
-                });
+                ));
             }
             Ok(_) => {}
         }
@@ -350,9 +406,49 @@ mod tests {
     // gpui, whose `test` attribute would clash with the built-in `#[test]`.
     use super::{
         check_constraints, check_required_empty, format_character_count, CharacterCount,
-        TextValidationRules, ValidationError, ValidationRules,
+        TextValidationRules, ValidationCode, ValidationError, ValidationRules,
     };
     use std::sync::Arc;
+
+    #[test]
+    fn error_constructors_preserve_codes_messages_and_field_names() {
+        for code in [
+            ValidationCode::Required,
+            ValidationCode::MinLength,
+            ValidationCode::MaxLength,
+            ValidationCode::MinValue,
+            ValidationCode::MaxValue,
+            ValidationCode::Pattern,
+            ValidationCode::InvalidPattern,
+            ValidationCode::Format,
+            ValidationCode::Custom,
+        ] {
+            for field_name in [None, Some("Billing address".into())] {
+                let error = ValidationError::new(code, "Original message", field_name.clone());
+                assert_eq!(error.code, code);
+                assert_eq!(error.message.as_ref(), "Original message");
+                assert_eq!(error.field_name, field_name);
+
+                let renamed = error.with_field_name("Shipping address");
+                assert_eq!(renamed.code, code);
+                assert_eq!(renamed.message.as_ref(), "Original message");
+                assert_eq!(renamed.field_name.as_deref(), Some("Shipping address"));
+            }
+        }
+
+        let custom = ValidationError::custom(String::from("Rejected by host"));
+        assert_eq!(custom.code, ValidationCode::Custom);
+        assert_eq!(custom.message.as_ref(), "Rejected by host");
+        assert_eq!(custom.field_name, None);
+        assert_eq!(
+            custom.with_field_name("Account"),
+            ValidationError::new(
+                ValidationCode::Custom,
+                "Rejected by host",
+                Some("Account".into())
+            )
+        );
+    }
 
     #[test]
     fn legacy_text_projection_preserves_constraints_and_drops_input_only_options() {
@@ -364,10 +460,7 @@ mod tests {
             pattern: Some("^[a-z]+$".into()),
             custom_validator: Some(Arc::new(|value| {
                 if value == "bad" {
-                    Err(ValidationError {
-                        message: "bad value".into(),
-                        field_name: None,
-                    })
+                    Err(ValidationError::custom("bad value"))
                 } else {
                     Ok(())
                 }
@@ -393,7 +486,11 @@ mod tests {
     #[test]
     fn required_empty_fails() {
         let result = check_required_empty(true, "  ", None);
-        assert!(matches!(result, Some(Err(_))));
+        let Some(Err(error)) = result else {
+            panic!("expected required error");
+        };
+        assert_eq!(error.code, ValidationCode::Required);
+        assert_eq!(error.message.as_ref(), "This field is required");
     }
 
     #[test]
@@ -417,8 +514,14 @@ mod tests {
             max_length: Some(4),
             ..Default::default()
         };
-        assert!(check_constraints(&rules, "a", None).is_err());
-        assert!(check_constraints(&rules, "abcde", None).is_err());
+        assert_eq!(
+            check_constraints(&rules, "a", None).unwrap_err().code,
+            ValidationCode::MinLength
+        );
+        assert_eq!(
+            check_constraints(&rules, "abcde", None).unwrap_err().code,
+            ValidationCode::MaxLength
+        );
         assert!(check_constraints(&rules, "abc", None).is_ok());
     }
 
@@ -446,10 +549,7 @@ mod tests {
                 if value.contains('x') {
                     Ok(())
                 } else {
-                    Err(ValidationError {
-                        message: "needs x".into(),
-                        field_name: None,
-                    })
+                    Err(ValidationError::custom("needs x"))
                 }
             })),
             ..Default::default()

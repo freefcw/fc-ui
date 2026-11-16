@@ -4,7 +4,8 @@ use crate::capabilities::controls::input_state::InputBuilderConfig;
 pub use crate::capabilities::controls::input_state::{
     wire_actions, Backspace, Copy, Cut, Delete, End, Enter, Escape, Home, InputEvent, InputMask,
     InputState, InputType, Left, Paste, Right, SelectAll, SelectLeft, SelectRight, SelectWordLeft,
-    SelectWordRight, ShiftTab, Tab, ValidationError, ValidationRules, WordLeft, WordRight,
+    SelectWordRight, ShiftTab, Tab, ValidationCode, ValidationError, ValidationRules, WordLeft,
+    WordRight,
 };
 use crate::capabilities::controls::validation::{validation_footer, CharacterCount, FooterMessage};
 use crate::capabilities::foundation::theme::use_theme;
@@ -554,10 +555,7 @@ impl Input {
             let validator = custom_validator.clone();
             rules.custom_validator = Some(Arc::new(move |value| match validator(value) {
                 Ok(()) => Ok(()),
-                Err(message) => Err(ValidationError {
-                    message: message.into(),
-                    field_name: None,
-                }),
+                Err(message) => Err(ValidationError::custom(message)),
             }));
         }
 

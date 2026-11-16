@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Host semantic colors via `TokenOverrides`, `Theme::with_overrides`, and
   `install_token_overrides` / `clear_token_overrides`. `use_theme` merges the
   overrides onto the active preset, and `install_theme` leaves them in place.
+- `ValidationCode` on `ValidationError`. Built-in rules set a stable code
+  (`Required`, `MinLength`, `MaxLength`, `MinValue`, `MaxValue`, `Pattern`,
+  `InvalidPattern`, `Format`, `Custom`) while `message` stays the existing
+  English sentence.
 
 - Tokenized virtual-table page requests, stale-result rejection and explicit
   failure completion; optional remote-search callbacks and per-column row
@@ -41,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ValidationError` construction now includes `code`. Use
+  `ValidationError::new` or `ValidationError::custom` instead of a struct
+  literal (breaking). Built-in English messages are unchanged.
 - Scroll containers resolve their implicit scroll handle and physics state
   during rendering so they survive view rebuilds. `ScrollContainer` and
   `ScrollList` now convert to GPUI `Component<ScrollContainer>` instead of

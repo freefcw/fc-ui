@@ -14,7 +14,7 @@ use crate::capabilities::controls::edit_core::{
 use crate::capabilities::controls::text_util;
 use crate::capabilities::controls::validation;
 pub use crate::capabilities::controls::validation::{
-    TextValidationRules, ValidationError, ValidationRules,
+    TextValidationRules, ValidationCode, ValidationError, ValidationRules,
 };
 use crate::capabilities::foundation::edit;
 
@@ -1814,10 +1814,7 @@ mod tests {
         let state = app.update(|cx| cx.new(TextareaState::new));
         app.update(|cx| {
             state.update(cx, |state, cx| {
-                state.validation_error = Some(ValidationError {
-                    message: "stale".into(),
-                    field_name: None,
-                });
+                state.validation_error = Some(ValidationError::custom("stale"));
                 state.success_message = Some("stale".into());
                 let result = state.validate(cx);
                 assert!(result.is_ok());
@@ -1838,10 +1835,7 @@ mod tests {
                     .validation_rules(ValidationRules {
                         custom_validator: Some(std::sync::Arc::new(|value| {
                             if value.contains("forbidden") {
-                                Err(ValidationError {
-                                    message: "Contains forbidden word".into(),
-                                    field_name: None,
-                                })
+                                Err(ValidationError::custom("Contains forbidden word"))
                             } else {
                                 Ok(())
                             }
