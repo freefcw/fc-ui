@@ -175,13 +175,14 @@ fn every_legacy_component_module_remains_public() {
         glass_morphism, gradient_border, gradient_text, hotkey_input, icon, icon_button,
         icon_source, image_viewer, infinite_scroll, inline_edit, input, input_state, kbd,
         keyboard_shortcuts, label, layout_transition, magnetic_button, marquee, mention_input,
-        meteors, navigation_menu, noise, notification_center, number_input, number_ticker,
-        otp_input, pagination, particle_emitter, progress, pulse_indicator, radio, range_slider,
-        rating, resizable, ripple, scrollable, scrollbar, search_input, segmented_nav, select,
-        separator, shared_element_transition, shimmer, skeleton, skeleton_loader, slider,
-        sortable_list, sparkline, spinner, split_pane, spotlight, stepper, svg_renderer, tag_input,
-        text, text_highlight, text_reveal, textarea, textarea_state, tilt_card, time_picker,
-        timeline, toggle, toggle_group, tooltip, type_writer, video_player, view_router, waveform,
+        meteors, navigation_menu, noise, notification_center, number_input, number_stepper,
+        number_ticker, otp_input, pagination, particle_emitter, progress, pulse_indicator, radio,
+        range_slider, rating, resizable, ripple, scrollable, scrollbar, search_input,
+        segmented_nav, select, separator, shared_element_transition, shimmer, skeleton,
+        skeleton_loader, slider, sortable_list, sparkline, spinner, split_pane, spotlight, stepper,
+        svg_renderer, tag_input, text, text_highlight, text_reveal, textarea, textarea_state,
+        tilt_card, time_picker, timeline, toggle, toggle_group, tooltip, type_writer, video_player,
+        view_router, waveform,
     };
 }
 

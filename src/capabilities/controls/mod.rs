@@ -22,6 +22,7 @@ pub(crate) mod input_format;
 pub mod input_state;
 pub mod mention_input;
 pub mod number_input;
+pub mod number_stepper;
 pub mod otp_input;
 pub mod radio;
 pub mod range_slider;

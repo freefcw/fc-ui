@@ -91,6 +91,7 @@ pub use crate::components::notification_center::{
     NotificationVariant,
 };
 pub use crate::components::number_input::{NumberInput, NumberInputSize, NumberInputState};
+pub use crate::components::number_stepper::{NumberStepper, NumberStepperSize};
 pub use crate::components::otp_input::{
     OTPInput, OTPInputEvent, OTPInputSize, OTPInputState, OTPState,
 };

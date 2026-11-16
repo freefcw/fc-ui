@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   invalid attributes as `Input` and `Textarea`, which now call the helpers.
   Password semantics stay masked even when the visibility toggle reveals
   the text visually.
+- `NumberStepper`, a stateless `[-] label [+]` control whose label is
+  caller-formatted. It is separate from the wizard `Stepper` and from
+  `NumberInput`, which owns and formats an `f64`. Enabled buttons are tab
+  stops with visible focus, and Enter or Space activates them. `aria_label`
+  names the group; without it, assistive technology uses the visible value.
 
 - Tokenized virtual-table page requests, stale-result rejection and explicit
   failure completion; optional remote-search callbacks and per-column row
