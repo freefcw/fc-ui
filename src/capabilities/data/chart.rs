@@ -252,6 +252,8 @@ pub struct Axis {
     pub position: AxisPosition,
     pub min: Option<f64>,
     pub max: Option<f64>,
+    /// Intervals between the axis ends. Zero is drawn as one interval so the
+    /// labels and grid stay at finite positions.
     pub tick_count: usize,
     pub tick_format: Option<Rc<dyn Fn(f64) -> String>>,
     pub show_grid: bool,
@@ -710,13 +712,9 @@ impl RenderOnce for Chart {
 
         let y_axis_clone = self.y_axis.clone();
         let y_labels: Vec<String> = if show_y_axis {
-            (0..=self.y_axis.tick_count)
-                .map(|i| {
-                    let normalized = i as f64 / self.y_axis.tick_count as f64;
-                    let value = data_range.y_min
-                        + (data_range.y_max - data_range.y_min) * (1.0 - normalized);
-                    y_axis_clone.format_value(value)
-                })
+            axis_sample_values(data_range.y_min, data_range.y_max, self.y_axis.tick_count)
+                .into_iter()
+                .map(|value| y_axis_clone.format_value(value))
                 .collect()
         } else {
             Vec::new()
@@ -787,7 +785,7 @@ impl RenderOnce for Chart {
                                         area.chart_right(),
                                         area.chart_top(),
                                         area.chart_height(),
-                                        state.y_axis.tick_count,
+                                        resolved_tick_intervals(state.y_axis.tick_count),
                                         state.grid_color.opacity(0.2),
                                     );
                                 }
@@ -799,7 +797,7 @@ impl RenderOnce for Chart {
                                         area.chart_bottom(),
                                         area.chart_left(),
                                         area.chart_width(),
-                                        state.x_axis.tick_count,
+                                        resolved_tick_intervals(state.x_axis.tick_count),
                                         state.grid_color.opacity(0.2),
                                     );
                                 }
@@ -997,9 +995,32 @@ impl RenderOnce for Chart {
     }
 }
 
+/// `tick_count` is the number of intervals. Zero cannot be a divisor, so it
+/// is drawn as a single interval from one end of the axis to the other.
+fn resolved_tick_intervals(tick_count: usize) -> usize {
+    tick_count.max(1)
+}
+
+fn axis_sample_values(min: f64, max: f64, tick_count: usize) -> Vec<f64> {
+    let intervals = resolved_tick_intervals(tick_count);
+    (0..=intervals)
+        .map(|index| {
+            let normalized = index as f64 / intervals as f64;
+            min + (max - min) * (1.0 - normalized)
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{DataPoint, DataRange};
+    use super::{axis_sample_values, DataPoint, DataRange};
+
+    #[test]
+    fn zero_tick_count_samples_both_axis_ends() {
+        let values = axis_sample_values(0.0, 10.0, 0);
+        assert_eq!(values, vec![10.0, 0.0]);
+        assert!(values.iter().all(|value| value.is_finite()));
+    }
 
     #[test]
     fn data_range_normalization_is_finite_for_invalid_public_inputs() {

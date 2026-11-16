@@ -103,6 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Date inputs are documented as `MM/DD/YYYY` and reject impossible days,
   including February 31 and February 29 outside a leap year. The English
   error sentences are unchanged.
+- `Chart` treats an axis `tick_count` of zero as one interval, so labels and
+  grid lines stay at finite positions.
 - Password input docs no longer claim a strength indicator.
 - Editor platform input replaces each range once, respects explicit UTF-16
   ranges and records replacements as single undo transactions; IME selection

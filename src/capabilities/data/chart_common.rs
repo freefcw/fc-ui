@@ -107,6 +107,9 @@ pub(crate) fn paint_horizontal_grid_lines(
     divisions: usize,
     color: Hsla,
 ) {
+    if divisions == 0 {
+        return;
+    }
     for i in 0..=divisions {
         let y = plot_top + plot_height * (i as f32 / divisions as f32);
         let mut builder = PathBuilder::stroke(px(1.0));
@@ -129,6 +132,9 @@ pub(crate) fn paint_vertical_grid_lines(
     divisions: usize,
     color: Hsla,
 ) {
+    if divisions == 0 {
+        return;
+    }
     for i in 0..=divisions {
         let x = plot_left + plot_width * (i as f32 / divisions as f32);
         let mut builder = PathBuilder::stroke(px(1.0));
