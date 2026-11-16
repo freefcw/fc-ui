@@ -76,14 +76,14 @@ pub enum InputType {
     Tel,
     /// URL input with protocol validation
     Url,
-    /// Password input with strength indicators
+    /// Password input. The field masks its value.
     Password,
     /// Search input with debounced events
     #[deprecated(
         note = "never interpreted by InputState; use the dedicated SearchInput component instead, will be removed in 0.10"
     )]
     Search,
-    /// Date input (YYYY-MM-DD format)
+    /// Date input (`MM/DD/YYYY`).
     Date,
     /// Time input (HH:MM format)
     Time,
@@ -1033,7 +1033,28 @@ impl InputState {
         if !(1900..=2100).contains(&year) {
             return Err(self.build_validation_error(ValidationCode::Format, "Invalid year"));
         }
+        if day > Self::days_in_month(year, month) {
+            return Err(self.build_validation_error(ValidationCode::Format, "Invalid day"));
+        }
         Ok(())
+    }
+
+    /// Days in `month` for `year`. `month` is 1-based and already known to be 1..=12.
+    fn days_in_month(year: u32, month: u32) -> u32 {
+        match month {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 => {
+                let leap = year.is_multiple_of(4)
+                    && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+                if leap {
+                    29
+                } else {
+                    28
+                }
+            }
+            _ => 0,
+        }
     }
 
     fn validate_time(&self, time: &str) -> Result<(), ValidationError> {

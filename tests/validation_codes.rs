@@ -229,6 +229,10 @@ fn input_typed_format_errors_preserve_exact_english_messages() {
         ),
         (InputType::Date, "13/02/2026", "Invalid month"),
         (InputType::Date, "01/32/2026", "Invalid day"),
+        (InputType::Date, "02/31/2026", "Invalid day"),
+        (InputType::Date, "04/31/2026", "Invalid day"),
+        (InputType::Date, "02/29/2026", "Invalid day"),
+        (InputType::Date, "02/29/1900", "Invalid day"),
         (InputType::Date, "01/02/1899", "Invalid year"),
         (InputType::Time, "1234", "Time must be in HH:MM format"),
         (InputType::Time, "24:00", "Invalid hours (0-23)"),
@@ -257,6 +261,22 @@ fn input_typed_format_errors_preserve_exact_english_messages() {
                 custom_field: None,
             },
         );
+    }
+}
+
+#[gpui::test]
+fn input_date_accepts_real_calendar_days() {
+    let mut app = TestApp::new();
+    for value in ["01/31/2026", "04/30/2026", "02/29/2024", "02/29/2000"] {
+        let state = app
+            .update(|cx| cx.new(|cx| InputState::new(cx).input_type(InputType::Date).value(value)));
+        app.update(|cx| {
+            assert_eq!(
+                state.update(cx, |state, cx| state.validate(cx)),
+                Ok(()),
+                "{value}"
+            );
+        });
     }
 }
 
