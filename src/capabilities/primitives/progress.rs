@@ -1,5 +1,13 @@
 use crate::capabilities::foundation::theme::use_theme;
 use gpui::{prelude::FluentBuilder as _, *};
+use std::time::Duration;
+
+// Concentric 24x24 vector spinner sprites matched to `stroke_width = size * 0.1`
+// (2.4 in a 24x24 viewBox, centerline radius 10.8) so indeterminate indicators
+// animate in GPUI's retained scene without per-frame view re-renders.
+const SPINNER_DOT_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="1.2" r="1.2" fill="black"/></svg>"#;
+const SPINNER_ARC_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12 1.2A10.8 10.8 0 0 1 19.637 19.637" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round"/></svg>"#;
+const SPINNER_SWEEP_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12 1.2A10.8 10.8 0 0 1 22.271 15.337" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round"/></svg>"#;
 
 /// Progress bar variants
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -353,163 +361,67 @@ impl RenderOnce for CircularProgress {
                                         .opacity(value * 0.7 + 0.3),
                                 )
                                 .into_any_element(),
-                            (None, SpinnerType::Dot) => {
-                                let size_px = self.size;
-                                let dot_diameter = stroke_w * 1.5;
-                                let dot_radius = dot_diameter * 0.5;
-                                let center = size_px * 0.5;
-                                let path_radius = (size_px - stroke_w) * 0.5;
-
-                                container
-                                    .child(
-                                        div()
-                                            .absolute()
-                                            .size(dot_diameter)
-                                            .rounded(px(9999.0))
-                                            .bg(stroke_color)
-                                            .with_animation(
-                                                "spinner-orbit",
-                                                Animation::new(std::time::Duration::from_millis(
-                                                    800,
-                                                ))
-                                                .repeat()
-                                                .with_easing(crate::capabilities::motion::animations::easings::linear),
-                                                move |dot, delta| {
-                                                    let angle = delta * std::f32::consts::TAU;
-                                                    let x = center + path_radius * angle.cos()
-                                                        - dot_radius;
-                                                    let y = center + path_radius * angle.sin()
-                                                        - dot_radius;
-                                                    dot.left(x).top(y)
-                                                },
-                                            ),
-                                    )
-                                    .into_any_element()
-                            }
-                            (None, SpinnerType::Arc) => {
-                                let size_px = self.size;
-                                let center = size_px * 0.5;
-                                let path_radius = (size_px - stroke_w) * 0.5;
-                                let num_dots = 8; // Number of dots in the arc
-
-                                container
-                                    .children((0..num_dots).map(move |i| {
-                                        let dot_angle = (i as f32 / num_dots as f32)
-                                            * std::f32::consts::PI
-                                            * 0.75; // Arc of about 135 degrees
-                                        div()
-                                            .absolute()
-                                            .size(stroke_w * 1.2)
-                                            .rounded(px(9999.0))
-                                            .bg(stroke_color)
-                                            .left(
-                                                center + path_radius * dot_angle.cos()
-                                                    - stroke_w * 0.6,
+                            (None, SpinnerType::Dot) => container
+                                .child(
+                                    svg()
+                                        .absolute()
+                                        .inset_0()
+                                        .size_full()
+                                        .data(SPINNER_DOT_SVG)
+                                        .text_color(stroke_color)
+                                        .with_timed_transformation(TimedTransformation::rotation(
+                                            Duration::from_millis(800),
+                                            Transformation::default(),
+                                        )),
+                                )
+                                .into_any_element(),
+                            (None, SpinnerType::Arc) => container
+                                .child(
+                                    svg()
+                                        .absolute()
+                                        .inset_0()
+                                        .size_full()
+                                        .data(SPINNER_ARC_SVG)
+                                        .text_color(stroke_color)
+                                        .with_timed_transformation(TimedTransformation::rotation(
+                                            Duration::from_millis(1000),
+                                            Transformation::default(),
+                                        )),
+                                )
+                                .into_any_element(),
+                            (None, SpinnerType::ArcNoTrack) => div()
+                                .size(self.size)
+                                .relative()
+                                .child(
+                                    svg()
+                                        .absolute()
+                                        .inset_0()
+                                        .size_full()
+                                        .data(SPINNER_ARC_SVG)
+                                        .text_color(stroke_color)
+                                        .with_timed_transformation(TimedTransformation::rotation(
+                                            Duration::from_millis(1000),
+                                            Transformation::default(),
+                                        )),
+                                )
+                                .into_any_element(),
+                            (None, SpinnerType::GrowingCircle) => container
+                                .child(
+                                    svg()
+                                        .absolute()
+                                        .inset_0()
+                                        .size_full()
+                                        .data(SPINNER_SWEEP_SVG)
+                                        .text_color(stroke_color)
+                                        .with_timed_transformation(
+                                            TimedTransformation::rotation(
+                                                Duration::from_millis(1200),
+                                                Transformation::default(),
                                             )
-                                            .top(
-                                                center + path_radius * dot_angle.sin()
-                                                    - stroke_w * 0.6,
-                                            )
-                                            .with_animation(
-                                                ("spinner-arc", i as u32),
-                                                Animation::new(std::time::Duration::from_millis(
-                                                    1000,
-                                                ))
-                                                .repeat()
-                                                .with_easing(crate::capabilities::motion::animations::easings::linear),
-                                                move |dot, delta| {
-                                                    let visibility = ((delta
-                                                        + i as f32 / num_dots as f32)
-                                                        % 1.0)
-                                                        < 0.6;
-                                                    dot.opacity(if visibility { 1.0 } else { 0.0 })
-                                                },
-                                            )
-                                    }))
-                                    .into_any_element()
-                            }
-                            (None, SpinnerType::ArcNoTrack) => {
-                                let size_px = self.size;
-                                let center = size_px * 0.5;
-                                let path_radius = (size_px - stroke_w) * 0.5;
-                                let num_dots = 8;
-
-                                div()
-                                    .size(size_px)
-                                    .relative()
-                                    .children((0..num_dots).map(move |i| {
-                                        div()
-                                            .absolute()
-                                            .size(stroke_w * 1.2)
-                                            .rounded(px(9999.0))
-                                            .bg(stroke_color)
-                                            .with_animation(
-                                                ("spinner-arc-no-track", i as u32),
-                                                Animation::new(std::time::Duration::from_millis(
-                                                    1000,
-                                                ))
-                                                .repeat()
-                                                .with_easing(crate::capabilities::motion::animations::easings::linear),
-                                                move |dot, delta| {
-                                                    let angle = delta * std::f32::consts::TAU
-                                                        + (i as f32 / num_dots as f32)
-                                                            * std::f32::consts::PI
-                                                            * 0.75;
-                                                    let x = center + path_radius * angle.cos()
-                                                        - stroke_w * 0.6;
-                                                    let y = center + path_radius * angle.sin()
-                                                        - stroke_w * 0.6;
-                                                    dot.left(x).top(y)
-                                                },
-                                            )
-                                    }))
-                                    .into_any_element()
-                            }
-                            (None, SpinnerType::GrowingCircle) => {
-                                let size_px = self.size;
-                                let center = size_px * 0.5;
-                                let path_radius = (size_px - stroke_w) * 0.5;
-                                let num_segments = 32;
-
-                                container
-                                    .children((0..num_segments).map(move |i| {
-                                        div()
-                                            .absolute()
-                                            .size(stroke_w * 1.2)
-                                            .rounded(px(9999.0))
-                                            .bg(stroke_color)
-                                            .with_animation(
-                                                ("growing-circle", i as u32),
-                                                Animation::new(std::time::Duration::from_millis(
-                                                    2000,
-                                                ))
-                                                .repeat()
-                                                .with_easing(crate::capabilities::motion::animations::easings::linear),
-                                                move |dot, delta| {
-                                                    let segment_angle = (i as f32
-                                                        / num_segments as f32)
-                                                        * std::f32::consts::TAU;
-                                                    let x = center
-                                                        + path_radius * segment_angle.cos()
-                                                        - stroke_w * 0.6;
-                                                    let y = center
-                                                        + path_radius * segment_angle.sin()
-                                                        - stroke_w * 0.6;
-                                                    let segment_progress =
-                                                        i as f32 / num_segments as f32;
-                                                    let visibility =
-                                                        (delta - segment_progress + 1.0) % 1.0
-                                                            < 0.3;
-                                                    dot.left(x).top(y).opacity(if visibility {
-                                                        1.0
-                                                    } else {
-                                                        0.0
-                                                    })
-                                                },
-                                            )
-                                    }))
-                                    .into_any_element()
-                            }
+                                            .with_rotation_easing(Easing::EaseInOut),
+                                        ),
+                                )
+                                .into_any_element(),
                         }
                     }),
             )

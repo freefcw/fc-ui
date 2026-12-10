@@ -1,10 +1,10 @@
-use crate::capabilities::motion::animations::easings;
 use gpui::*;
 use std::time::Duration;
 
+const PULSE_DISC_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="black"/></svg>"#;
+
 #[derive(IntoElement)]
 pub struct PulseIndicator {
-    id: ElementId,
     base: Stateful<Div>,
     color: Hsla,
     dot_size: Pixels,
@@ -13,10 +13,8 @@ pub struct PulseIndicator {
 
 impl PulseIndicator {
     pub fn new(id: impl Into<ElementId>) -> Self {
-        let id = id.into();
         Self {
-            base: div().id(id.clone()),
-            id,
+            base: div().id(id.into()),
             color: hsla(142.0 / 360.0, 0.71, 0.45, 1.0),
             dot_size: px(8.0),
             speed: Duration::from_secs(2),
@@ -52,21 +50,16 @@ impl RenderOnce for PulseIndicator {
             .justify_center()
             .size(ring_max)
             .child(
-                div()
+                svg()
                     .absolute()
-                    .rounded_full()
-                    .bg(color.opacity(0.6))
-                    .size(dot)
-                    .with_animation(
-                        ElementId::Name(format!("{}-ring", self.id).into()),
-                        Animation::new(speed)
-                            .repeat()
-                            .with_easing(easings::ease_out_cubic),
-                        move |this, delta| {
-                            let current_size = dot + (ring_max - dot) * delta;
-                            let current_opacity = 0.6 * (1.0 - delta);
-                            this.size(current_size).opacity(current_opacity)
-                        },
+                    .size(ring_max)
+                    .data(PULSE_DISC_SVG)
+                    .text_color(color)
+                    .with_timed_transformation(
+                        TimedTransformation::new(speed)
+                            .from(Transformation::scale(size(0.4, 0.4)).with_alpha(0.6))
+                            .to(Transformation::scale(size(1.0, 1.0)).with_alpha(0.0))
+                            .with_scale_easing(Easing::EaseOutQuint),
                     ),
             )
             .child(div().absolute().rounded_full().bg(color).size(dot))

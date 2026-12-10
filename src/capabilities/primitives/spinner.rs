@@ -1,5 +1,9 @@
 use crate::capabilities::foundation::theme::use_theme;
 use gpui::{prelude::FluentBuilder as _, *};
+use std::time::Duration;
+
+// Concentric 90° arc matched to `stroke_width = size * 0.15` (3.6 in a 24x24 box).
+const SPINNER_ARC_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12 1.8A10.2 10.2 0 0 1 22.2 12" fill="none" stroke="black" stroke-width="3.6" stroke-linecap="round"/></svg>"#;
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum SpinnerSize {
@@ -90,11 +94,6 @@ impl RenderOnce for Spinner {
             SpinnerVariant::Muted => theme.tokens.muted_foreground,
         };
 
-        let center = size_px * 0.5;
-        let path_radius = (size_px - stroke_width) * 0.5;
-        let dot_size = stroke_width * 1.2;
-        let dot_offset = dot_size * 0.5;
-
         div()
             .flex()
             .flex_col()
@@ -117,25 +116,16 @@ impl RenderOnce for Spinner {
                             .rounded(px(9999.0)),
                     )
                     .child(
-                        div()
+                        svg()
                             .absolute()
-                            .size(dot_size)
-                            .rounded(px(9999.0))
-                            .bg(color)
-                            .with_animation(
-                                "spinner-orbit",
-                                Animation::new(std::time::Duration::from_millis(700))
-                                    .repeat()
-                                    .with_easing(
-                                        crate::capabilities::motion::animations::easings::linear,
-                                    ),
-                                move |dot, delta| {
-                                    let angle = delta * std::f32::consts::TAU;
-                                    let x = center + path_radius * angle.cos() - dot_offset;
-                                    let y = center + path_radius * angle.sin() - dot_offset;
-                                    dot.left(x).top(y)
-                                },
-                            ),
+                            .inset_0()
+                            .size_full()
+                            .data(SPINNER_ARC_SVG)
+                            .text_color(color)
+                            .with_timed_transformation(TimedTransformation::rotation(
+                                Duration::from_millis(700),
+                                Transformation::default(),
+                            )),
                     ),
             )
             .when_some(self.label, |d, label| {

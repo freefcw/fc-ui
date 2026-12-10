@@ -4,6 +4,7 @@ use crate::capabilities::foundation::icon_config::resolve_icon_path;
 use crate::capabilities::foundation::theme::use_theme;
 use crate::capabilities::primitives::icon_source::IconSource;
 use gpui::{prelude::*, *};
+use std::time::Duration;
 
 /// Icon variant - currently for API compatibility, not yet affecting rendering
 /// TODO: Implement different icon styles or remove if not needed
@@ -71,6 +72,7 @@ pub struct Icon {
     focus_handle: Option<FocusHandle>,
     style: StyleRefinement,
     rotation: Option<Radians>,
+    timed_transformation: Option<TimedTransformation>,
 }
 
 impl Icon {
@@ -86,6 +88,7 @@ impl Icon {
             focus_handle: None,
             style: StyleRefinement::default(),
             rotation: None,
+            timed_transformation: None,
         }
     }
 
@@ -135,10 +138,59 @@ impl Icon {
         self
     }
 
+    /// Continuously animate this icon in GPUI's retained scene without
+    /// re-rendering the enclosing view on every frame.
+    pub fn with_timed_transformation(mut self, transformation: TimedTransformation) -> Self {
+        self.timed_transformation = Some(transformation);
+        self
+    }
+
+    /// Continuously spin the icon clockwise, completing one full turn per `period`,
+    /// driven in GPUI's retained scene without per-frame view re-renders.
+    pub fn spin(mut self, period: Duration) -> Self {
+        let start = self
+            .rotation
+            .map(Transformation::rotate)
+            .unwrap_or_default();
+        self.timed_transformation = Some(TimedTransformation::rotation(period, start));
+        self
+    }
+
+    /// Gently pulse the icon's scale and alpha in GPUI's retained scene without
+    /// per-frame view re-renders.
+    pub fn pulse(mut self, period: Duration) -> Self {
+        let base = self
+            .rotation
+            .map(Transformation::rotate)
+            .unwrap_or_default();
+        self.timed_transformation = Some(
+            TimedTransformation::new(period)
+                .from(base.with_alpha(1.0))
+                .to(base.with_scaling(size(0.92, 0.92)).with_alpha(0.45))
+                .with_easing(Easing::EaseInOut)
+                .alternate(),
+        );
+        self
+    }
+
     fn get_svg_path(&self) -> Option<SharedString> {
         match &self.source {
             IconSource::FilePath(path) => Some(path.clone()),
             IconSource::Named(name) => Some(SharedString::from(icon_path_from_name(name))),
+        }
+    }
+
+    fn apply_transform(
+        svg: Svg,
+        timed_transformation: Option<TimedTransformation>,
+        rotation: Option<Radians>,
+    ) -> Svg {
+        if let Some(timed) = timed_transformation {
+            svg.with_timed_transformation(timed)
+        } else if let Some(rotation) = rotation {
+            svg.with_transformation(Transformation::rotate(rotation))
+        } else {
+            svg
         }
     }
 }
@@ -155,24 +207,27 @@ impl RenderOnce for Icon {
         let color = self.color.unwrap_or(theme.tokens.primary);
         let svg_content = self.get_svg_path();
 
+        let timed_transformation = self.timed_transformation;
+        let rotation = self.rotation;
+
         // For non-clickable icons, return minimal wrapper
         if !self.clickable {
             let mut base = svg();
             *base.style() = self.style;
 
-            return base
-                .flex_shrink_0()
-                .when_some(svg_content, |this, svg_string| this.path(svg_string))
-                .size(self.size.to_pixels())
-                .text_color(if self.disabled {
-                    theme.tokens.muted_foreground
-                } else {
-                    color
-                })
-                .when_some(self.rotation, |this, rotation| {
-                    this.with_transformation(Transformation::rotate(rotation))
-                })
-                .into_any_element();
+            return Self::apply_transform(
+                base.flex_shrink_0()
+                    .when_some(svg_content, |this, svg_string| this.path(svg_string))
+                    .size(self.size.to_pixels())
+                    .text_color(if self.disabled {
+                        theme.tokens.muted_foreground
+                    } else {
+                        color
+                    }),
+                timed_transformation,
+                rotation,
+            )
+            .into_any_element();
         }
 
         // For clickable icons, wrap in interactive Div
@@ -212,7 +267,7 @@ impl RenderOnce for Icon {
                 let mut icon_svg = svg();
                 *icon_svg.style() = self.style.clone();
 
-                div.child(
+                div.child(Self::apply_transform(
                     icon_svg
                         .path(svg_string)
                         .size(self.size.to_pixels())
@@ -220,11 +275,10 @@ impl RenderOnce for Icon {
                             theme.tokens.muted_foreground
                         } else {
                             color
-                        })
-                        .when_some(self.rotation, |this, rotation| {
-                            this.with_transformation(Transformation::rotate(rotation))
                         }),
-                )
+                    timed_transformation,
+                    rotation,
+                ))
             })
             .into_any_element()
     }

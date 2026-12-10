@@ -47,13 +47,18 @@ fn render_icon(icon_src: IconSource, size: Pixels, color: Hsla) -> impl IntoElem
     svg().path(svg_path).size(size).text_color(color)
 }
 
-/// Render a loading spinner
+/// Render a loading spinner using a retained-scene GPU SVG rotation so loading
+/// buttons animate smoothly without per-frame view re-renders.
 fn render_loading_spinner(size: Pixels, color: Hsla) -> impl IntoElement {
     div().size(size).child(
         svg()
             .path(resolve_icon_path("loader"))
             .size(size)
-            .text_color(color),
+            .text_color(color)
+            .with_timed_transformation(TimedTransformation::rotation(
+                std::time::Duration::from_secs(1),
+                Transformation::default(),
+            )),
     )
 }
 

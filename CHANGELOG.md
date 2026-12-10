@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Icon::with_timed_transformation`, `Icon::spin`, and `Icon::pulse` for
+  retained-scene GPU-driven SVG animations, plus prelude/gpui_ext re-exports of
+  `Easing`, `TimedTransformation`, `Transformation`, and `heartbeat`.
 - Host semantic colors via `TokenOverrides`, `Theme::with_overrides`, and
   `install_token_overrides` / `clear_token_overrides`. `use_theme` merges the
   overrides onto the active preset, and `install_theme` leaves them in place.
@@ -63,6 +66,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `fonts::register_fonts` now batches Inter and JetBrains Mono into a single
   `add_fonts` call when both are enabled (with per-family fallback on error) to
   avoid duplicate font-generation bumps and SVG font cache invalidations.
+- `Button::loading`, `Spinner`, indeterminate `CircularProgress`, and
+  `PulseIndicator` now animate via GPUI's retained-scene
+  `Svg::with_timed_transformation` without per-frame view re-renders or Taffy
+  re-layouts.
 - The tested accessibility list now includes Textarea and NumberStepper.
   Those checks were already in the suite; the public docs match them.
 - `ValidationError` construction now includes `code`. Use

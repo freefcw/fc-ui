@@ -239,6 +239,20 @@ fn gpui_09_reexports_remain_public_without_replacing_the_crate_spring() {
     assert!(std::any::type_name::<Spring>().starts_with("fc_ui::"));
 }
 
+#[test]
+fn gpui_014_reexports_and_builders_remain_public() {
+    use fc_ui::prelude::{heartbeat, Easing, Icon, TimedTransformation, Transformation};
+    use std::time::Duration;
+
+    let _ = heartbeat(0.2);
+    let timed = TimedTransformation::rotation(Duration::from_secs(1), Transformation::default())
+        .with_rotation_easing(Easing::EaseInOut);
+    let _icon = Icon::new("loader")
+        .with_timed_transformation(timed)
+        .spin(Duration::from_millis(800))
+        .pulse(Duration::from_secs(1));
+}
+
 #[allow(unused_imports)]
 mod prelude_export_contract {
     use fc_ui::prelude::{
