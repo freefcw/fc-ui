@@ -51,31 +51,31 @@ After comprehensive analysis of fc-ui's 85+ components, GPUI's rendering interna
 | **Box shadows** | Outset and inset (`BoxShadow.inset`): color, offset, blur, spread |
 | **Rounded corners** | Per-corner radii; squircle via `Styled::continuous_corners()` |
 | **Text shadow** | `Styled::text_shadow` plus `text_shadow_sm/md/lg` presets |
-| **Container queries** | `container_query` element sizes content from assigned layout size |
+| **Container queries** | `container_query` element sizes content from assigned layout size with full `Interactivity`/`Div` styling parity |
 | **Letter spacing** | `Styled::letter_spacing` |
 | **Opacity** | Per-element, 0.0 - 1.0 |
-| **Transforms on sprites** | TransformationMatrix (rotate, scale, translate) for images/icons |
+| **Transforms on sprites** | `Transformation` (rotate, scale, translate, alpha) plus retained-scene GPU animations (`Svg::with_timed_transformation` / `TimedTransformation`) |
+| **Target-bound overlays** | `Anchored::attach(target_bounds, corner)` flips overlays to the opposite side of the trigger without covering it |
 | **Borders** | Per-side width + color + style |
 | **Cursors** | 22 cursor styles |
-| **Animations** | `with_animation(id, Animation, |el, delta|)` |
-| **Hit testing** | Hitbox-based mouse interaction |
-| **Deferred rendering** | Priority-based z-ordering |
-| **Text rendering** | SubpixelSprite with glyph atlas |
+| **Animations** | `with_animation(id, Animation, \|el, delta\|)` with cancellation handles, `max_fps`, and retained-scene SVG animations |
+| **Hit testing** | Hitbox-based mouse interaction; `can_drop` preserves active drags for ancestor drop targets |
+| **Deferred rendering** | Priority-based z-ordering with cached-view AccessKit and subscription replay |
+| **Text & SVG rendering** | SubpixelSprite with glyph atlas; `TextSystem::add_fonts` also feeds GPUI's SVG renderer |
 | **Vibrancy** | macOS whole-window vibrancy |
 
-### What GPUI CANNOT Do (Hard Limits, verified against fc-gpui 0.10.0)
+### What GPUI CANNOT Do (Hard Limits, verified against fc-gpui 0.14.1)
 | Missing | Impact | Workaround Possible? |
 |---------|--------|---------------------|
 | **Backdrop blur** | No glassmorphism/frosted glass | Partial: semi-transparent bg simulates |
 | **CSS filters** | No blur(), brightness(), contrast(), saturate() | No |
 | **Clip-path** | No custom element shapes | No |
-| **Quad transforms** | No rotate/scale on div elements | Partial: bounds manipulation for scale |
+| **Quad transforms** | No rotate/scale on div elements | Partial: bounds manipulation for scale; retained-scene transforms for SVGs |
 | **Sticky positioning** | No scroll-aware sticky | Partial: manual scroll position tracking |
 | **Scroll snap** | No snap points | Partial: programmatic snap on scroll end |
 | **Z-index** | No explicit z-index | Use deferred() with priority |
 | **Aspect ratio** | `Style.aspect_ratio` field exists but is not `#[refineable]`, so the `Styled` builder chain cannot set it | Manual: set h = w * ratio |
 | **Keyframe animations** | No multi-step looping | Partial: chain with_animations |
-| **Animation interruption** | Can't cancel mid-animation | Partial: change animation ID |
 | **Reduced motion** | No OS preference detection | Can check platform API |
 | **Custom paint** | No canvas-like arbitrary drawing | Path primitive exists but limited |
 
