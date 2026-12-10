@@ -568,7 +568,7 @@ impl<T: Clone + PartialEq + 'static> Render for Combobox<T> {
             .child(trigger)
             .when(is_open, |this| {
                 this.child(crate::capabilities::controls::anchored_dropdown(
-                    bounds.size.width,
+                    bounds,
                     &theme,
                     {
                         let filtered = self.filtered_items(cx);

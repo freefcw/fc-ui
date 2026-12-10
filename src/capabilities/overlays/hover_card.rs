@@ -22,10 +22,53 @@ pub enum HoverCardAlignment {
     End,
 }
 
+fn attachment_geometry(
+    position: HoverCardPosition,
+    alignment: HoverCardAlignment,
+) -> (Corner, Corner, Point<Pixels>) {
+    match (position, alignment) {
+        (HoverCardPosition::Bottom, HoverCardAlignment::End) => (
+            Corner::BottomRight,
+            Corner::TopRight,
+            point(px(0.0), px(8.0)),
+        ),
+        (HoverCardPosition::Bottom, _) => {
+            (Corner::BottomLeft, Corner::TopLeft, point(px(0.0), px(8.0)))
+        }
+        (HoverCardPosition::Top, HoverCardAlignment::End) => (
+            Corner::TopRight,
+            Corner::BottomRight,
+            point(px(0.0), px(-8.0)),
+        ),
+        (HoverCardPosition::Top, _) => (
+            Corner::TopLeft,
+            Corner::BottomLeft,
+            point(px(0.0), px(-8.0)),
+        ),
+        (HoverCardPosition::Right, HoverCardAlignment::End) => (
+            Corner::BottomRight,
+            Corner::BottomLeft,
+            point(px(8.0), px(0.0)),
+        ),
+        (HoverCardPosition::Right, _) => {
+            (Corner::TopRight, Corner::TopLeft, point(px(8.0), px(0.0)))
+        }
+        (HoverCardPosition::Left, HoverCardAlignment::End) => (
+            Corner::BottomLeft,
+            Corner::BottomRight,
+            point(px(-8.0), px(0.0)),
+        ),
+        (HoverCardPosition::Left, _) => {
+            (Corner::TopLeft, Corner::TopRight, point(px(-8.0), px(0.0)))
+        }
+    }
+}
+
 pub struct HoverCardState {
     visible: bool,
     pending_open: bool,
     generation: u64,
+    trigger_bounds: Option<Bounds<Pixels>>,
 }
 
 impl HoverCardState {
@@ -190,21 +233,108 @@ impl RenderOnce for HoverCard {
                 visible: false,
                 pending_open: false,
                 generation: 0,
+                trigger_bounds: None,
             })
         });
-        let visible = is_open
-            || state
-                .as_ref()
-                .map(|state| state.read(cx).visible)
-                .unwrap_or(false);
+        let (visible, trigger_bounds) = state
+            .as_ref()
+            .map(|state| {
+                let state = state.read(cx);
+                (is_open || state.visible, state.trigger_bounds)
+            })
+            .unwrap_or((is_open, None));
+        let measured_trigger = trigger_bounds
+            .filter(|bounds| bounds.size.width > px(0.0) && bounds.size.height > px(0.0));
+
+        let state_for_bounds = state.clone();
 
         div()
             .relative()
             .child(self.trigger)
+            .when_some(state_for_bounds, |this: Div, state| {
+                this.child(
+                    canvas(
+                        move |bounds, _, cx| {
+                            let has_size =
+                                bounds.size.width > px(0.0) && bounds.size.height > px(0.0);
+                            state.update(cx, |state, cx| {
+                                let was_unmeasured = state.trigger_bounds.is_none();
+                                state.trigger_bounds = Some(bounds);
+                                if was_unmeasured && has_size && visible {
+                                    cx.notify();
+                                }
+                            });
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .absolute()
+                    .inset_0(),
+                )
+            })
             .when(visible, |this: Div| {
                 let state_for_card = state.clone();
-                this.child(
-                    div()
+                let card_body = div()
+                    .occlude()
+                    .min_w(px(200.0))
+                    .max_w(px(400.0))
+                    .bg(theme.tokens.popover)
+                    .border_1()
+                    .border_color(theme.tokens.border)
+                    .rounded(theme.tokens.radius_md)
+                    .shadow(smallvec::smallvec![BoxShadow {
+                        color: hsla(0.0, 0.0, 0.0, 0.1),
+                        offset: point(px(0.0), px(4.0)),
+                        blur_radius: px(12.0),
+                        spread_radius: px(0.0),
+                        inset: false,
+                    }])
+                    .map(|this| {
+                        let mut div = this;
+                        div.style().refine(&user_style);
+                        div
+                    })
+                    .child(self.content);
+
+                let attach_hover = move |wrapper: Div| -> AnyElement {
+                    if hover_managed {
+                        let state = state_for_card.unwrap();
+                        wrapper
+                            .id(card_id.clone().unwrap())
+                            .on_hover(move |&hovered, window, cx| {
+                                state.update(cx, |state, cx| {
+                                    if hovered {
+                                        state.pending_open = false;
+                                        state.generation = state.generation.wrapping_add(1);
+                                    } else {
+                                        let delay =
+                                            (close_delay > Duration::ZERO).then_some(close_delay);
+                                        state.schedule_close(delay, window, cx);
+                                    }
+                                });
+                            })
+                            .into_any_element()
+                    } else {
+                        wrapper.into_any_element()
+                    }
+                };
+
+                if let Some(target_bounds) = measured_trigger {
+                    let (target_corner, anchor_corner, offset) =
+                        attachment_geometry(position, alignment);
+
+                    this.child(
+                        deferred(
+                            anchored()
+                                .snap_to_window_with_margin(px(8.0))
+                                .anchor(anchor_corner)
+                                .attach(target_bounds, target_corner)
+                                .offset(offset)
+                                .child(attach_hover(div().child(card_body))),
+                        )
+                        .with_priority(1),
+                    )
+                } else {
+                    let wrapper = div()
                         .absolute()
                         .when(position == HoverCardPosition::Bottom, |this: Div| {
                             this.top_full().mt(px(8.0))
@@ -230,50 +360,9 @@ impl RenderOnce for HoverCard {
                                 && alignment == HoverCardAlignment::End,
                             |this: Div| this.right_0(),
                         )
-                        .child(
-                            div()
-                                .min_w(px(200.0))
-                                .max_w(px(400.0))
-                                .bg(theme.tokens.popover)
-                                .border_1()
-                                .border_color(theme.tokens.border)
-                                .rounded(theme.tokens.radius_md)
-                                .shadow(smallvec::smallvec![BoxShadow {
-                                    color: hsla(0.0, 0.0, 0.0, 0.1),
-                                    offset: point(px(0.0), px(4.0)),
-                                    blur_radius: px(12.0),
-                                    spread_radius: px(0.0),
-                                    inset: false,
-                                }])
-                                .map(|this| {
-                                    let mut div = this;
-                                    div.style().refine(&user_style);
-                                    div
-                                })
-                                .child(self.content),
-                        )
-                        .map(|this| {
-                            if hover_managed {
-                                let state = state_for_card.unwrap();
-                                this.id(card_id.clone().unwrap())
-                                    .on_hover(move |&hovered, window, cx| {
-                                        state.update(cx, |state, cx| {
-                                            if hovered {
-                                                state.pending_open = false;
-                                                state.generation = state.generation.wrapping_add(1);
-                                            } else {
-                                                let delay = (close_delay > Duration::ZERO)
-                                                    .then_some(close_delay);
-                                                state.schedule_close(delay, window, cx);
-                                            }
-                                        });
-                                    })
-                                    .into_any_element()
-                            } else {
-                                this.into_any_element()
-                            }
-                        }),
-                )
+                        .child(card_body);
+                    this.child(attach_hover(wrapper))
+                }
             })
             .map(|this| {
                 if hover_managed {

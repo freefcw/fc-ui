@@ -347,7 +347,8 @@ impl Render for MenuBar {
                         deferred(
                             anchored()
                                 .snap_to_window_with_margin(px(8.0))
-                                .position(point(bounds.left(), bounds.bottom()))
+                                .anchor(Corner::TopLeft)
+                                .attach(bounds, Corner::BottomLeft)
                                 .child(div().occlude().child(Menu::new(item.menu_items.clone()))),
                         )
                         .with_priority(1)

@@ -158,13 +158,20 @@ impl Popover {
             .into_any_element()
     }
 
-    fn resolved_corner(&self, bounds: Bounds<Pixels>) -> Point<Pixels> {
-        bounds.corner(match self.anchor {
+    fn target_corner(&self) -> Corner {
+        match self.anchor {
             Corner::TopLeft => Corner::BottomLeft,
             Corner::TopRight => Corner::BottomRight,
             Corner::BottomLeft => Corner::TopLeft,
             Corner::BottomRight => Corner::TopRight,
-        })
+        }
+    }
+
+    fn attachment_offset(&self) -> Point<Pixels> {
+        match self.anchor {
+            Corner::TopLeft | Corner::TopRight => point(px(0.0), POPOVER_MARGIN),
+            Corner::BottomLeft | Corner::BottomRight => point(px(0.0), -POPOVER_MARGIN),
+        }
     }
 
     fn with_element_state<R>(
@@ -249,29 +256,21 @@ impl Element for Popover {
 
                     let mut anchored = anchored()
                         .snap_to_window_with_margin(POPOVER_MARGIN)
-                        .anchor(view.anchor);
+                        .anchor(view.anchor)
+                        .offset(view.attachment_offset());
 
                     if let Some(trigger_bounds) = element_state.trigger_bounds {
-                        anchored = anchored.position(view.resolved_corner(trigger_bounds));
+                        anchored = anchored.attach(trigger_bounds, view.target_corner());
                     }
 
                     let mut element = {
                         let content_view_mut = element_state.content_view.clone();
                         let dismiss_subscription = element_state.dismiss_subscription.clone();
-                        let anchor = view.anchor;
 
                         deferred(
                             anchored.child(
                                 div()
                                     .occlude()
-                                    .map(|this| match anchor {
-                                        Corner::TopLeft | Corner::TopRight => {
-                                            this.mt(POPOVER_MARGIN)
-                                        }
-                                        Corner::BottomLeft | Corner::BottomRight => {
-                                            this.mb(POPOVER_MARGIN)
-                                        }
-                                    })
                                     .child(content_view.clone())
                                     .on_mouse_down_out(move |_, window, _| {
                                         *content_view_mut.borrow_mut() = None;

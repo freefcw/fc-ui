@@ -78,7 +78,7 @@ impl<T: Clone + 'static> Select<T> {
         let searchable = self.searchable;
 
         crate::capabilities::controls::anchored_dropdown(
-            bounds.size.width,
+            bounds,
             theme,
             with_test_selector(
                 div().id("select-listbox").role(Role::ListBox),

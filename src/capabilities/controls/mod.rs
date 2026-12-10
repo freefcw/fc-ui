@@ -88,32 +88,41 @@ pub(crate) fn input_shell_colors(
 }
 
 /// Shared shell for anchored dropdown overlays (select, combobox): a deferred
-/// overlay snapped to the window with a popover-styled, occluding container,
-/// rendered at overlay priority 1 so it floats above page content.
+/// overlay attached to `trigger_bounds` (flipping cleanly above the trigger
+/// when the bottom of the window has no room) with a popover-styled, occluding
+/// container rendered at overlay priority 1 so it floats above page content.
 pub(crate) fn anchored_dropdown(
-    width: gpui::Pixels,
+    trigger_bounds: gpui::Bounds<gpui::Pixels>,
     theme: &crate::capabilities::foundation::theme::Theme,
     content: impl gpui::IntoElement,
 ) -> impl gpui::IntoElement {
     use gpui::{prelude::*, *};
 
+    let width = trigger_bounds.size.width;
+    let has_measured_bounds = width > px(0.0) && trigger_bounds.size.height > px(0.0);
+
+    let mut overlay = anchored()
+        .snap_to_window_with_margin(Edges::all(DROPDOWN_MARGIN))
+        .anchor(Corner::TopLeft)
+        .offset(point(px(0.0), DROPDOWN_MARGIN));
+    if has_measured_bounds {
+        overlay = overlay.attach(trigger_bounds, Corner::BottomLeft);
+    }
+
     deferred(
-        anchored()
-            .snap_to_window_with_margin(Edges::all(DROPDOWN_MARGIN))
-            .child(
-                div().occlude().w(width).child(
-                    div()
-                        .occlude()
-                        .mt(DROPDOWN_MARGIN)
-                        .bg(theme.tokens.popover)
-                        .border_2()
-                        .border_color(theme.tokens.ring)
-                        .rounded(theme.tokens.radius_md)
-                        .shadow_xl()
-                        .overflow_hidden()
-                        .child(content),
-                ),
+        overlay.child(
+            div().occlude().w(width).child(
+                div()
+                    .occlude()
+                    .bg(theme.tokens.popover)
+                    .border_2()
+                    .border_color(theme.tokens.ring)
+                    .rounded(theme.tokens.radius_md)
+                    .shadow_xl()
+                    .overflow_hidden()
+                    .child(content),
             ),
+        ),
     )
     .with_priority(1)
 }

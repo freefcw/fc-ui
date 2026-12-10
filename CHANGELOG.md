@@ -70,6 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PulseIndicator` now animate via GPUI's retained-scene
   `Svg::with_timed_transformation` without per-frame view re-renders or Taffy
   re-layouts.
+- `Popover`, `Select`/`Combobox` (`anchored_dropdown`), `MenuBar`, and
+  `HoverCard` now anchor via `Anchored::attach` so overlays flip cleanly to the
+  opposite side of their trigger bounds instead of overlapping the trigger.
 - The tested accessibility list now includes Textarea and NumberStepper.
   Those checks were already in the suite; the public docs match them.
 - `ValidationError` construction now includes `code`. Use
