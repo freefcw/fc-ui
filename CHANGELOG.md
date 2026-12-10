@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Icon::with_timed_transformation`, `Icon::spin`, and `Icon::pulse` for
   retained-scene GPU-driven SVG animations, plus prelude/gpui_ext re-exports of
   `Easing`, `TimedTransformation`, `Transformation`, and `heartbeat`.
+- `DropZone::can_drop` for typed drop-payload filtering that preserves active
+  drags for ancestor drop targets when returning `false`.
 - Host semantic colors via `TokenOverrides`, `Theme::with_overrides`, and
   `install_token_overrides` / `clear_token_overrides`. `use_theme` merges the
   overrides onto the active preset, and `install_theme` leaves them in place.

@@ -241,7 +241,7 @@ fn gpui_09_reexports_remain_public_without_replacing_the_crate_spring() {
 
 #[test]
 fn gpui_014_reexports_and_builders_remain_public() {
-    use fc_ui::prelude::{heartbeat, Easing, Icon, TimedTransformation, Transformation};
+    use fc_ui::prelude::{heartbeat, DropZone, Easing, Icon, TimedTransformation, Transformation};
     use std::time::Duration;
 
     let _ = heartbeat(0.2);
@@ -251,6 +251,8 @@ fn gpui_014_reexports_and_builders_remain_public() {
         .with_timed_transformation(timed)
         .spin(Duration::from_millis(800))
         .pulse(Duration::from_secs(1));
+    let _zone: DropZone<String> =
+        DropZone::<String>::new("public-drop-zone").can_drop(|data, _, _| !data.data.is_empty());
 }
 
 #[allow(unused_imports)]

@@ -210,6 +210,7 @@ pub struct DropZone<T: Clone + Debug + 'static> {
     children: Vec<AnyElement>,
     user_style: StyleRefinement,
     on_drop: Option<Rc<dyn Fn(&DragData<T>, &mut Window, &mut App)>>,
+    can_drop: Option<Rc<dyn Fn(&DragData<T>, &mut Window, &mut App) -> bool>>,
     _phantom: std::marker::PhantomData<T>,
 }
 
@@ -223,6 +224,7 @@ impl<T: Clone + Debug + 'static> DropZone<T> {
             children: Vec::new(),
             user_style: StyleRefinement::default(),
             on_drop: None,
+            can_drop: None,
             _phantom: std::marker::PhantomData,
         }
     }
@@ -237,6 +239,16 @@ impl<T: Clone + Debug + 'static> DropZone<T> {
         F: Fn(&DragData<T>, &mut Window, &mut App) + 'static,
     {
         self.on_drop = Some(Rc::new(handler));
+        self
+    }
+
+    /// Filter whether this drop zone accepts a dragged [`DragData<T>`] payload.
+    /// Returning `false` preserves the active drag for ancestor drop zones.
+    pub fn can_drop<F>(mut self, predicate: F) -> Self
+    where
+        F: Fn(&DragData<T>, &mut Window, &mut App) -> bool + 'static,
+    {
+        self.can_drop = Some(Rc::new(predicate));
         self
     }
 
@@ -338,6 +350,12 @@ impl<T: Clone + Debug + 'static> RenderOnce for DropZone<T> {
                 let mut div = this;
                 div.style().refine(&user_style);
                 div
+            })
+            .when_some(self.can_drop, |this, predicate| {
+                this.can_drop(move |drag, window, cx| {
+                    drag.downcast_ref::<DragData<T>>()
+                        .is_some_and(|data| (predicate)(data, window, cx))
+                })
             })
             .when_some(self.on_drop, |this, handler| {
                 this.on_drop(move |data, window, cx| (handler)(data, window, cx))
