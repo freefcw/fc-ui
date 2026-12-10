@@ -39,11 +39,14 @@ fn scroll_max(
     bounds_size: Size<Pixels>,
 ) -> Size<Pixels> {
     fn round_to_two_decimals(pixels: Pixels) -> Pixels {
-        const ROUNDING_FACTOR: f32 = 100.0;
-        (pixels * ROUNDING_FACTOR).round() / ROUNDING_FACTOR
+        const ROUNDING_FACTOR: f64 = 100.0;
+        px(((f64::from(pixels) * ROUNDING_FACTOR).round() / ROUNDING_FACTOR) as f32)
     }
 
-    let padding_size = size(padding.left + padding.right, padding.top + padding.bottom);
+    let padding_size = size(
+        padding.along(Axis::Horizontal),
+        padding.along(Axis::Vertical),
+    );
     (content_size + padding_size - bounds_size)
         .map(round_to_two_decimals)
         .max(&Size::default())
@@ -745,16 +748,19 @@ impl Element for UniformVirtualList {
 
         let axis = self.core.axis;
         let extent = self.item_extent;
-        let base = -frame.offset.along(axis);
-        let first = if extent.as_f32() > 0.0 {
-            (base.as_f32() / extent.as_f32()).floor().max(0.0) as usize
+        // Past ~2^27 px, f32 can no longer represent 1 px steps, so visible
+        // index bounds and viewport-relative item origins are computed in f64
+        // (mirroring GPUI's `uniform_list`).
+        let scroll_start = -f64::from(frame.offset.along(axis));
+        let extent_f64 = f64::from(extent);
+        let viewport_f64 = f64::from(frame.viewport_len);
+        let first = if extent_f64 > 0.0 {
+            (scroll_start / extent_f64).floor().max(0.0) as usize
         } else {
             0
         };
-        let last = if extent.as_f32() > 0.0 {
-            ((base + frame.viewport_len).as_f32() / extent.as_f32())
-                .ceil()
-                .max(0.0) as usize
+        let last = if extent_f64 > 0.0 {
+            ((scroll_start + viewport_f64) / extent_f64).ceil().max(0.0) as usize
         } else {
             0
         };
@@ -793,20 +799,13 @@ impl Element for UniformVirtualList {
                 };
 
                 for (mut item, ix) in items.into_iter().zip(visible) {
+                    let main_offset = px((extent_f64 * ix as f64 - scroll_start) as f32);
                     let item_origin = match axis {
                         Axis::Horizontal => {
-                            frame.content_bounds.origin
-                                + point(
-                                    px(ix as f32 * extent.as_f32()) + frame.offset.x,
-                                    frame.offset.y,
-                                )
+                            frame.content_bounds.origin + point(main_offset, frame.offset.y)
                         }
                         Axis::Vertical => {
-                            frame.content_bounds.origin
-                                + point(
-                                    frame.offset.x,
-                                    px(ix as f32 * extent.as_f32()) + frame.offset.y,
-                                )
+                            frame.content_bounds.origin + point(frame.offset.x, main_offset)
                         }
                     };
                     item.layout_as_root(available, window, cx);

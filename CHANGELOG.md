@@ -73,6 +73,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Popover`, `Select`/`Combobox` (`anchored_dropdown`), `MenuBar`, and
   `HoverCard` now anchor via `Anchored::attach` so overlays flip cleanly to the
   opposite side of their trigger bounds instead of overlapping the trigger.
+- `UniformVirtualList` now computes visible indices, `scroll_max` rounding, and
+  viewport-relative item offsets in `f64` (matching upstream `uniform_list`) to
+  stay accurate past the `f32` precision cliff on multi-million-row lists.
 - The tested accessibility list now includes Textarea and NumberStepper.
   Those checks were already in the suite; the public docs match them.
 - `ValidationError` construction now includes `code`. Use

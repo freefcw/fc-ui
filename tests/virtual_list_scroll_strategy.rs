@@ -448,3 +448,73 @@ fn fractional_padding_does_not_create_phantom_scroll(cx: &mut TestAppContext) {
     assert_eq!(handle.max_offset().height, px(0.));
     assert_eq!(handle.offset().y, px(0.));
 }
+
+#[gpui::test]
+fn uniform_virtual_list_keeps_item_spacing_accurate_past_f32_precision_cliff(
+    cx: &mut TestAppContext,
+) {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    type RecordedItemBounds = Rc<RefCell<Vec<(usize, gpui::Bounds<Pixels>)>>>;
+
+    struct HugeUniformListView {
+        handle: ScrollHandle,
+        item_bounds: RecordedItemBounds,
+    }
+
+    impl Render for HugeUniformListView {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let item_bounds = self.item_bounds.clone();
+            vlist_uniform(
+                "huge-uniform-list",
+                10_000_000,
+                px(24.0),
+                move |range: Range<usize>, _, _| {
+                    range
+                        .map(|ix| {
+                            let item_bounds = item_bounds.clone();
+                            gpui::canvas(
+                                move |bounds, _, _| item_bounds.borrow_mut().push((ix, bounds)),
+                                |_, _, _, _| {},
+                            )
+                            .w_full()
+                            .h(px(24.0))
+                        })
+                        .collect::<Vec<_>>()
+                },
+            )
+            .overscan(0)
+            .track_scroll(&self.handle)
+            .h(px(200.0))
+        }
+    }
+
+    let item_bounds = Rc::new(RefCell::new(Vec::new()));
+    let handle = ScrollHandle::new();
+    let (view, cx) = cx.add_window_view(|_, _| HugeUniformListView {
+        handle: handle.clone(),
+        item_bounds: item_bounds.clone(),
+    });
+    cx.simulate_resize(size(px(300.0), px(200.0)));
+    cx.update(|window, app| window.draw(app).clear());
+
+    // Past 2^27 px, f32 can only represent multiples of 16 px. At -216_000_064 px
+    // (16 px into item 9_000_002), consecutive items must remain exactly 24 px apart.
+    item_bounds.borrow_mut().clear();
+    view.update(cx, |view, cx| {
+        view.handle.set_offset(point(px(0.0), px(-216_000_064.0)));
+        cx.notify();
+    });
+    cx.run_until_parked();
+
+    let item_tops: Vec<(usize, Pixels)> = item_bounds
+        .borrow()
+        .iter()
+        .map(|(ix, bounds)| (*ix, bounds.origin.y))
+        .collect();
+    let expected: Vec<(usize, Pixels)> = (9_000_002..9_000_011)
+        .map(|ix| (ix, px(-16.0 + 24.0 * (ix - 9_000_002) as f32)))
+        .collect();
+    assert_eq!(item_tops, expected);
+}
