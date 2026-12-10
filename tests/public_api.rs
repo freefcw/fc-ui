@@ -241,8 +241,14 @@ fn gpui_09_reexports_remain_public_without_replacing_the_crate_spring() {
 
 #[test]
 fn gpui_014_reexports_and_builders_remain_public() {
-    use fc_ui::prelude::{heartbeat, DropZone, Easing, Icon, TimedTransformation, Transformation};
+    use fc_ui::prelude::{
+        heartbeat, Action, DropZone, Easing, Icon, MenuItem, TimedTransformation, ToolbarButton,
+        Transformation,
+    };
     use std::time::Duration;
+
+    fn assert_action<A: Action>() {}
+    assert_action::<gpui::NoAction>();
 
     let _ = heartbeat(0.2);
     let timed = TimedTransformation::rotation(Duration::from_secs(1), Transformation::default())
@@ -253,6 +259,15 @@ fn gpui_014_reexports_and_builders_remain_public() {
         .pulse(Duration::from_secs(1));
     let _zone: DropZone<String> =
         DropZone::<String>::new("public-drop-zone").can_drop(|data, _, _| !data.data.is_empty());
+    let _toolbar_action: fn(
+        ToolbarButton,
+        gpui::NoAction,
+        Option<&gpui::FocusHandle>,
+    ) -> ToolbarButton = ToolbarButton::action;
+    let _menu_action: fn(MenuItem, gpui::NoAction, Option<&gpui::FocusHandle>) -> MenuItem =
+        MenuItem::action;
+    let _menu_focus: fn(fc_ui::prelude::Menu, gpui::FocusHandle) -> fc_ui::prelude::Menu =
+        fc_ui::prelude::Menu::action_focus;
 }
 
 #[allow(unused_imports)]

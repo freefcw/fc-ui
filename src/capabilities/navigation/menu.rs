@@ -26,6 +26,7 @@ pub struct MenuItem {
     pub disabled: bool,
     pub on_click: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
     pub children: Vec<MenuItem>,
+    action_binding: Option<crate::capabilities::navigation::ActionBinding>,
 }
 
 impl MenuItem {
@@ -39,6 +40,7 @@ impl MenuItem {
             disabled: false,
             on_click: None,
             children: Vec::new(),
+            action_binding: None,
         }
     }
 
@@ -52,6 +54,7 @@ impl MenuItem {
             disabled: false,
             on_click: None,
             children: Vec::new(),
+            action_binding: None,
         }
     }
 
@@ -69,6 +72,7 @@ impl MenuItem {
             disabled: false,
             on_click: None,
             children: Vec::new(),
+            action_binding: None,
         }
     }
 
@@ -82,6 +86,7 @@ impl MenuItem {
             disabled: false,
             on_click: None,
             children: Vec::new(),
+            action_binding: None,
         }
     }
 
@@ -105,6 +110,21 @@ impl MenuItem {
         F: Fn(&mut Window, &mut App) + 'static,
     {
         self.on_click = Some(Rc::new(handler));
+        self.action_binding = None;
+        self
+    }
+
+    /// Bind this menu item to a GPUI [`Action`]. Availability is evaluated on
+    /// each render (automatically disabling the item when no matching listener
+    /// is in scope) and clicking dispatches the action to `focus_handle`, the
+    /// enclosing menu's target focus (e.g., the view focused before opening a
+    /// [`MenuBar`]), or the active window focus.
+    pub fn action(mut self, action: impl Action, focus_handle: Option<&FocusHandle>) -> Self {
+        self.action_binding = Some(crate::capabilities::navigation::ActionBinding::new(
+            action,
+            focus_handle.cloned(),
+        ));
+        self.on_click = None;
         self
     }
 
@@ -119,6 +139,7 @@ pub struct Menu {
     items: Vec<MenuItem>,
     min_width: Pixels,
     max_height: Option<Pixels>,
+    action_focus: Option<FocusHandle>,
     style: StyleRefinement,
 }
 
@@ -128,6 +149,7 @@ impl Menu {
             items,
             min_width: px(200.0),
             max_height: Some(px(400.0)),
+            action_focus: None,
             style: StyleRefinement::default(),
         }
     }
@@ -141,6 +163,13 @@ impl Menu {
         self.max_height = height;
         self
     }
+
+    /// Set the default focus target used to check availability and dispatch
+    /// [`MenuItem::action`] items that do not specify an explicit focus handle.
+    pub fn action_focus(mut self, focus_handle: FocusHandle) -> Self {
+        self.action_focus = Some(focus_handle);
+        self
+    }
 }
 
 impl Styled for Menu {
@@ -150,9 +179,18 @@ impl Styled for Menu {
 }
 
 impl RenderOnce for Menu {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = use_theme(cx);
         let user_style = self.style;
+        let action_focus = self.action_focus;
+        let item_elements: Vec<AnyElement> = self
+            .items
+            .into_iter()
+            .map(|item| {
+                render_menu_item(item, theme.clone(), action_focus.as_ref(), window, cx)
+                    .into_any_element()
+            })
+            .collect();
 
         div()
             .min_w(self.min_width)
@@ -165,11 +203,7 @@ impl RenderOnce for Menu {
             .rounded(theme.tokens.radius_md)
             .shadow_lg()
             .p(px(4.0))
-            .children(
-                self.items
-                    .into_iter()
-                    .map(|item| render_menu_item(item, theme.clone())),
-            )
+            .children(item_elements)
             .map(|this| {
                 let mut div = this;
                 div.style().refine(&user_style);
@@ -178,7 +212,13 @@ impl RenderOnce for Menu {
     }
 }
 
-fn render_menu_item(item: MenuItem, theme: Theme) -> impl IntoElement {
+fn render_menu_item(
+    item: MenuItem,
+    theme: Theme,
+    fallback_focus: Option<&FocusHandle>,
+    window: &mut Window,
+    cx: &mut App,
+) -> impl IntoElement {
     match item.kind {
         MenuItemKind::Separator => div()
             .h(px(1.0))
@@ -191,6 +231,16 @@ fn render_menu_item(item: MenuItem, theme: Theme) -> impl IntoElement {
                 MenuItemKind::Checkbox { checked: true } | MenuItemKind::Radio { checked: true }
             );
             let has_submenu = matches!(item.kind, MenuItemKind::Submenu);
+            let action_available = item
+                .action_binding
+                .as_ref()
+                .is_none_or(|binding| binding.is_available(fallback_focus, window, cx));
+            let disabled = item.disabled || !action_available;
+            let on_click = item.on_click.or_else(|| {
+                item.action_binding
+                    .as_ref()
+                    .map(|binding| binding.dispatch_handler(fallback_focus))
+            });
 
             div()
                 .flex()
@@ -199,16 +249,16 @@ fn render_menu_item(item: MenuItem, theme: Theme) -> impl IntoElement {
                 .px(px(12.0))
                 .py(px(8.0))
                 .rounded(theme.tokens.radius_sm)
-                .cursor(if item.disabled {
+                .cursor(if disabled {
                     CursorStyle::Arrow
                 } else {
                     CursorStyle::PointingHand
                 })
-                .when(item.disabled, |div| div.opacity(0.5))
-                .when(!item.disabled, |div| {
+                .when(disabled, |div| div.opacity(0.5))
+                .when(!disabled, |div| {
                     div.hover(|style| style.bg(theme.tokens.accent))
                 })
-                .when_some(item.on_click.filter(|_| !item.disabled), |div, handler| {
+                .when_some(on_click.filter(|_| !disabled), |div, handler| {
                     div.on_mouse_down(MouseButton::Left, move |_event, window, cx| {
                         handler(window, cx);
                     })
@@ -229,21 +279,17 @@ fn render_menu_item(item: MenuItem, theme: Theme) -> impl IntoElement {
                         }),
                 )
                 .when_some(item.icon, |div, icon| {
-                    div.child(Icon::new(icon).size(px(16.0)).color(if item.disabled {
+                    div.child(Icon::new(icon).size(px(16.0)).color(if disabled {
                         theme.tokens.muted_foreground
                     } else {
                         theme.tokens.foreground
                     }))
                 })
-                .child(
-                    div()
-                        .flex_1()
-                        .child(body(item.label).color(if item.disabled {
-                            theme.tokens.muted_foreground
-                        } else {
-                            theme.tokens.foreground
-                        })),
-                )
+                .child(div().flex_1().child(body(item.label).color(if disabled {
+                    theme.tokens.muted_foreground
+                } else {
+                    theme.tokens.foreground
+                })))
                 .when_some(item.shortcut, |div, shortcut| {
                     div.child(
                         caption(shortcut)
@@ -291,6 +337,7 @@ pub struct MenuBar {
     active_menu: Option<usize>,
     item_bounds: Vec<Option<Bounds<Pixels>>>,
     focus_handle: Option<FocusHandle>,
+    previous_focus: Option<FocusHandle>,
 }
 
 impl MenuBar {
@@ -301,6 +348,7 @@ impl MenuBar {
             active_menu: None,
             item_bounds,
             focus_handle: None,
+            previous_focus: None,
         }
     }
 }
@@ -319,12 +367,14 @@ impl Render for MenuBar {
             .on_mouse_down_out(cx.listener(|this, _, _, cx| {
                 if this.active_menu.is_some() {
                     this.active_menu = None;
+                    this.previous_focus = None;
                     cx.notify();
                 }
             }))
             .when(self.active_menu.is_some(), |this| {
                 this.on_action(cx.listener(|this, _: &DismissMenu, _window, cx| {
                     this.active_menu = None;
+                    this.previous_focus = None;
                     cx.notify();
                 }))
             })
@@ -341,15 +391,20 @@ impl Render for MenuBar {
                 let label = item.label.clone();
                 let focus_handle = focus_handle.clone();
                 let entity = cx.entity().clone();
+                let previous_focus = self.previous_focus.clone();
 
                 let dropdown = if is_active {
                     self.item_bounds.get(idx).copied().flatten().map(|bounds| {
+                        let mut menu = Menu::new(item.menu_items.clone());
+                        if let Some(target) = previous_focus {
+                            menu = menu.action_focus(target);
+                        }
                         deferred(
                             anchored()
                                 .snap_to_window_with_margin(px(8.0))
                                 .anchor(Corner::TopLeft)
                                 .attach(bounds, Corner::BottomLeft)
-                                .child(div().occlude().child(Menu::new(item.menu_items.clone()))),
+                                .child(div().occlude().child(menu)),
                         )
                         .with_priority(1)
                         .into_any_element()
@@ -372,9 +427,15 @@ impl Render for MenuBar {
                         MouseButton::Left,
                         cx.listener(move |this, _event, window, cx| {
                             let opening = this.active_menu != Some(idx);
-                            this.active_menu = if opening { Some(idx) } else { None };
                             if opening {
+                                if this.active_menu.is_none() {
+                                    this.previous_focus = window.focused(cx);
+                                }
+                                this.active_menu = Some(idx);
                                 window.focus(&focus_handle);
+                            } else {
+                                this.active_menu = None;
+                                this.previous_focus = None;
                             }
                             cx.notify();
                         }),
@@ -430,8 +491,13 @@ impl ContextMenu {
 }
 
 impl RenderOnce for ContextMenu {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = use_theme(cx);
+        let item_elements: Vec<AnyElement> = self
+            .items
+            .into_iter()
+            .map(|item| render_menu_item(item, theme.clone(), None, window, cx).into_any_element())
+            .collect();
 
         anchored()
             .snap_to_window_with_margin(px(8.0))
@@ -449,11 +515,7 @@ impl RenderOnce for ContextMenu {
                     .rounded(theme.tokens.radius_md)
                     .shadow_lg()
                     .p(px(4.0))
-                    .children(
-                        self.items
-                            .into_iter()
-                            .map(|item| render_menu_item(item, theme.clone())),
-                    ),
+                    .children(item_elements),
             )
     }
 }

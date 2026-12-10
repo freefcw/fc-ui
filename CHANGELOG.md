@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Easing`, `TimedTransformation`, `Transformation`, and `heartbeat`.
 - `DropZone::can_drop` for typed drop-payload filtering that preserves active
   drags for ancestor drop targets when returning `false`.
+- `ToolbarButton::action`, `MenuItem::action`, and `Menu::action_focus` for
+  render-time GPUI `Action` binding (plus `Action` re-exported from
+  `gpui_ext`/`prelude`), automatically tracking live focus and availability
+  changes across persistent `Toolbar` / `MenuBar` views while `MenuBar`
+  preserves the pre-open focus target.
 - Host semantic colors via `TokenOverrides`, `Theme::with_overrides`, and
   `install_token_overrides` / `clear_token_overrides`. `use_theme` merges the
   overrides onto the active preset, and `install_theme` leaves them in place.
@@ -78,6 +83,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `UniformVirtualList` now computes visible indices, `scroll_max` rounding, and
   viewport-relative item offsets in `f64` (matching upstream `uniform_list`) to
   stay accurate past the `f32` precision cliff on multi-million-row lists.
+- `ToolbarButton` and `MenuItem` now carry a private dynamic action-binding
+  field; construct them with `ToolbarButton::new` / `MenuItem::new` instead of
+  struct literals (breaking).
 - The tested accessibility list now includes Textarea and NumberStepper.
   Those checks were already in the suite; the public docs match them.
 - `ValidationError` construction now includes `code`. Use

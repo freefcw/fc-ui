@@ -52,6 +52,7 @@ pub struct ToolbarButton {
     pub pressed: bool,
     pub disabled: bool,
     pub on_click: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
+    action_binding: Option<crate::capabilities::navigation::ActionBinding>,
 }
 
 impl ToolbarButton {
@@ -65,6 +66,7 @@ impl ToolbarButton {
             pressed: false,
             disabled: false,
             on_click: None,
+            action_binding: None,
         }
     }
 
@@ -99,6 +101,20 @@ impl ToolbarButton {
         F: Fn(&mut Window, &mut App) + 'static,
     {
         self.on_click = Some(Rc::new(handler));
+        self.action_binding = None;
+        self
+    }
+
+    /// Bind this button to a GPUI [`Action`]. Availability is evaluated on each
+    /// render (automatically disabling the button when no matching listener is
+    /// in scope) and clicking dispatches the action to `focus_handle` or the
+    /// active window focus.
+    pub fn action(mut self, action: impl Action, focus_handle: Option<&FocusHandle>) -> Self {
+        self.action_binding = Some(crate::capabilities::navigation::ActionBinding::new(
+            action,
+            focus_handle.cloned(),
+        ));
+        self.on_click = None;
         self
     }
 }
@@ -193,11 +209,59 @@ impl Styled for Toolbar {
 }
 
 impl Render for Toolbar {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = use_theme(cx);
         let button_size = self.size.button_size();
         let icon_size = self.size.icon_size();
         let user_style = self.style.clone();
+
+        let group_count = self.groups.len();
+        let group_elements: Vec<AnyElement> = self
+            .groups
+            .iter()
+            .enumerate()
+            .map(|(group_idx, group)| {
+                let is_last_group = group_idx + 1 == group_count;
+                let item_elements: Vec<AnyElement> = group
+                    .items
+                    .iter()
+                    .map(|item| match item {
+                        ToolbarItem::Button(button) => render_toolbar_button(
+                            button.clone(),
+                            button_size,
+                            icon_size,
+                            theme.clone(),
+                            window,
+                            cx,
+                        )
+                        .into_any_element(),
+                        ToolbarItem::Separator => div()
+                            .w(px(1.0))
+                            .h(button_size * 0.6)
+                            .bg(theme.tokens.border)
+                            .mx(px(4.0))
+                            .into_any_element(),
+                        ToolbarItem::Spacer => div().flex_1().into_any_element(),
+                    })
+                    .collect();
+
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(4.0))
+                    .children(item_elements)
+                    .when(!is_last_group, |this| {
+                        this.child(
+                            div()
+                                .w(px(1.0))
+                                .h(button_size * 0.6)
+                                .bg(theme.tokens.border)
+                                .mx(px(4.0)),
+                        )
+                    })
+                    .into_any_element()
+            })
+            .collect();
 
         div()
             .flex()
@@ -208,41 +272,7 @@ impl Render for Toolbar {
             .bg(theme.tokens.background)
             .border_b_1()
             .border_color(theme.tokens.border)
-            .children(self.groups.iter().enumerate().map(|(group_idx, group)| {
-                let is_last_group = group_idx == self.groups.len() - 1;
-
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(4.0))
-                    .children(group.items.iter().map(|item| {
-                        match item {
-                            ToolbarItem::Button(button) => render_toolbar_button(
-                                button.clone(),
-                                button_size,
-                                icon_size,
-                                theme.clone(),
-                            )
-                            .into_any_element(),
-                            ToolbarItem::Separator => div()
-                                .w(px(1.0))
-                                .h(button_size * 0.6)
-                                .bg(theme.tokens.border)
-                                .mx(px(4.0))
-                                .into_any_element(),
-                            ToolbarItem::Spacer => div().flex_1().into_any_element(),
-                        }
-                    }))
-                    .when(!is_last_group, |this| {
-                        this.child(
-                            div()
-                                .w(px(1.0))
-                                .h(button_size * 0.6)
-                                .bg(theme.tokens.border)
-                                .mx(px(4.0)),
-                        )
-                    })
-            }))
+            .children(group_elements)
             .map(|this| {
                 let mut div = this;
                 div.style().refine(&user_style);
@@ -256,23 +286,37 @@ fn render_toolbar_button(
     button_size: Pixels,
     icon_size: Pixels,
     theme: Theme,
+    window: &mut Window,
+    cx: &mut App,
 ) -> impl IntoElement {
+    let action_available = button
+        .action_binding
+        .as_ref()
+        .is_none_or(|binding| binding.is_available(None, window, cx));
+    let disabled = button.disabled || !action_available;
+    let on_click = button.on_click.or_else(|| {
+        button
+            .action_binding
+            .as_ref()
+            .map(|binding| binding.dispatch_handler(None))
+    });
+
     div()
         .size(button_size)
         .flex()
         .items_center()
         .justify_center()
         .rounded(theme.tokens.radius_sm)
-        .cursor(if button.disabled {
+        .cursor(if disabled {
             CursorStyle::Arrow
         } else {
             CursorStyle::PointingHand
         })
-        .when(button.disabled, |div| div.opacity(0.5))
-        .when(button.pressed && !button.disabled, |div| {
+        .when(disabled, |div| div.opacity(0.5))
+        .when(button.pressed && !disabled, |div| {
             div.bg(theme.tokens.accent)
         })
-        .when(!button.disabled, |div| {
+        .when(!disabled, |div| {
             div.hover(|style| {
                 if button.pressed {
                     style.bg(theme.tokens.accent.opacity(0.8))
@@ -281,23 +325,16 @@ fn render_toolbar_button(
                 }
             })
         })
-        .when_some(
-            button.on_click.filter(|_| !button.disabled),
-            |div, handler| {
-                div.on_mouse_down(MouseButton::Left, move |_event, window, cx| {
-                    handler(window, cx);
-                })
-            },
-        )
-        .child(
-            Icon::new(button.icon)
-                .size(icon_size)
-                .color(if button.disabled {
-                    theme.tokens.muted_foreground
-                } else {
-                    theme.tokens.foreground
-                }),
-        )
+        .when_some(on_click.filter(|_| !disabled), |div, handler| {
+            div.on_mouse_down(MouseButton::Left, move |_event, window, cx| {
+                handler(window, cx);
+            })
+        })
+        .child(Icon::new(button.icon).size(icon_size).color(if disabled {
+            theme.tokens.muted_foreground
+        } else {
+            theme.tokens.foreground
+        }))
         .children((button.variant == ToolbarButtonVariant::Dropdown).then(|| {
             div()
                 .absolute()
