@@ -102,19 +102,28 @@ pub fn register_fonts(cx: &mut App) {
     #[cfg(feature = "font-inter-bold")]
     inter_fonts.push(INTER_BOLD.into());
 
-    if !inter_fonts.is_empty() {
-        if let Err(error) = cx.text_system().add_fonts(inter_fonts) {
-            eprintln!("fc-ui: failed to load Inter fonts, falling back to system fonts: {error}");
-        }
-    }
-
-    // Register JetBrains Mono family (monospace font)
+    // Collect JetBrains Mono family (monospace font)
     #[allow(unused_mut)]
     let mut mono_fonts: Vec<std::borrow::Cow<'static, [u8]>> = Vec::new();
     #[cfg(feature = "font-mono-regular")]
     mono_fonts.push(JETBRAINS_MONO_REGULAR.into());
     #[cfg(feature = "font-mono-bold")]
     mono_fonts.push(JETBRAINS_MONO_BOLD.into());
+
+    if !inter_fonts.is_empty() && !mono_fonts.is_empty() {
+        let mut combined = Vec::with_capacity(inter_fonts.len() + mono_fonts.len());
+        combined.extend(inter_fonts.iter().cloned());
+        combined.extend(mono_fonts.iter().cloned());
+        if cx.text_system().add_fonts(combined).is_ok() {
+            return;
+        }
+    }
+
+    if !inter_fonts.is_empty() {
+        if let Err(error) = cx.text_system().add_fonts(inter_fonts) {
+            eprintln!("fc-ui: failed to load Inter fonts, falling back to system fonts: {error}");
+        }
+    }
 
     if !mono_fonts.is_empty() {
         if let Err(error) = cx.text_system().add_fonts(mono_fonts) {

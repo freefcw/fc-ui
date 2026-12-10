@@ -60,6 +60,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dependencies when default features are disabled, bringing cached-view
   accessibility replay, SVG font registration, remote image size/timeout limits,
   atlas LRU eviction, `objc2-core-video`, `taffy 0.16.1`, and `wgpu 31.0.1`).
+- `fonts::register_fonts` now batches Inter and JetBrains Mono into a single
+  `add_fonts` call when both are enabled (with per-family fallback on error) to
+  avoid duplicate font-generation bumps and SVG font cache invalidations.
 - The tested accessibility list now includes Textarea and NumberStepper.
   Those checks were already in the suite; the public docs match them.
 - `ValidationError` construction now includes `code`. Use
