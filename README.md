@@ -51,7 +51,7 @@ Add fc-ui to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-fc-ui = "0.9"
+fc-ui = "0.10"
 gpui = { package = "fc-gpui", version = "0.14.1" }
 ```
 
@@ -62,7 +62,7 @@ Optional heavier components are feature-gated. Enable them only when needed:
 
 ```toml
 [dependencies]
-fc-ui = { version = "0.9", features = ["editor", "editor-languages", "qrcode"] }
+fc-ui = { version = "0.10", features = ["editor", "editor-languages", "qrcode"] }
 ```
 
 - `editor`: enables the editor component and pulls in `ropey` plus core `tree-sitter`

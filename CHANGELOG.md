@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
 ### Added
 
 - `Icon::with_timed_transformation`, `Icon::spin`, and `Icon::pulse` for
@@ -199,6 +201,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`label`, `position`, `left`, `right`, `top`, `bottom`, `show_ticks`), and
   `Legend::position` field and builders (`position`, `top`, `bottom`, `left`,
   `right`) (breaking).
+
+### Security
+
+- Refreshed locked dependency versions for `libz-sys` (1.1.30 -> 1.1.32,
+  RUSTSEC-2026-0418), `pulldown-cmark` (0.13.5 -> 0.13.6, RUSTSEC-2026-0433),
+  and `async-executor` (1.14.0 -> 1.14.1).
 
 ## [0.9.7] - 2026-11-02
 
@@ -825,7 +833,9 @@ Created comprehensive styled demonstration examples for every component showing 
 - Platform-aware UI elements
 - Responsive layout utilities (VStack, HStack, Grid)
 
-[Unreleased]: https://github.com/freefcw/fc-ui/compare/v0.9.6...HEAD
+[Unreleased]: https://github.com/freefcw/fc-ui/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/freefcw/fc-ui/compare/v0.9.7...v0.10.0
+[0.9.7]: https://github.com/freefcw/fc-ui/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/freefcw/fc-ui/compare/v0.9.5...v0.9.6
 [0.9.1]: https://github.com/freefcw/fc-ui/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/freefcw/fc-ui/compare/v0.8.1...v0.9.0
