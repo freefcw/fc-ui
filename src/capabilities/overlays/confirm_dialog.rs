@@ -74,13 +74,6 @@ impl DialogFrame {
     }
 }
 
-/// Deprecated alias for [`DialogFrame`]; the interactive dialog is
-/// [`super::dialog::Dialog`].
-#[deprecated(
-    note = "renamed to DialogFrame; the dialog.rs Dialog is the interactive one; alias removed in 0.10"
-)]
-pub type Dialog = DialogFrame;
-
 impl Styled for DialogFrame {
     fn style(&mut self) -> &mut StyleRefinement {
         &mut self.style

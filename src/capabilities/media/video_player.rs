@@ -14,8 +14,6 @@ pub enum VideoPlaybackState {
     Stopped,
     Playing,
     Paused,
-    #[deprecated(note = "never constructed; removal in 0.10")]
-    Buffering,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
@@ -215,8 +213,6 @@ impl VideoPlayerState {
         match self.playback_state {
             VideoPlaybackState::Playing => self.pause(cx),
             VideoPlaybackState::Paused | VideoPlaybackState::Stopped => self.play(cx),
-            #[allow(deprecated)]
-            VideoPlaybackState::Buffering => {}
         }
     }
 

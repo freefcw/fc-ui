@@ -7,8 +7,8 @@ pub use crate::capabilities::data::{
 
 pub use bar_chart::{BarChart, BarChartData, BarChartMode, BarChartOrientation, BarChartSeries};
 pub use chart::{
-    Axis, AxisPosition, Chart, ChartArea, ChartPadding, DataPoint, DataRange, Legend,
-    LegendPosition, Series, SeriesType, TooltipConfig,
+    Axis, Chart, ChartArea, ChartPadding, DataPoint, DataRange, Legend, Series, SeriesType,
+    TooltipConfig,
 };
 pub use line_chart::{LineChart, LineChartPoint, LineChartSeries};
 pub use pie_chart::{

@@ -16,11 +16,6 @@ impl DataPoint {
         Self { x, y, label: None }
     }
 
-    #[deprecated(note = "unused within the crate and examples; will be removed in 0.10")]
-    pub fn xy(x: f64, y: f64) -> Self {
-        Self::new(x, y)
-    }
-
     pub fn labeled(x: f64, y: f64, label: impl Into<SharedString>) -> Self {
         Self {
             x,
@@ -135,18 +130,6 @@ impl DataRange {
         let (min, max) = Self::finite_bounds(self.y_min, self.y_max);
         ((y - min) / (max - min)) as f32
     }
-
-    #[deprecated(note = "unused within the crate and examples; will be removed in 0.10")]
-    pub fn with_padding(&self, padding: f64) -> Self {
-        let x_range = self.x_max - self.x_min;
-        let y_range = self.y_max - self.y_min;
-        Self::new(
-            self.x_min - x_range * padding,
-            self.x_max + x_range * padding,
-            self.y_min - y_range * padding,
-            self.y_max + y_range * padding,
-        )
-    }
 }
 
 impl Default for DataRange {
@@ -171,11 +154,6 @@ impl ChartPadding {
             top,
             bottom,
         }
-    }
-
-    #[deprecated(note = "unused within the crate and examples; will be removed in 0.10")]
-    pub fn all(value: f32) -> Self {
-        Self::new(value, value, value, value)
     }
 }
 
@@ -218,38 +196,10 @@ impl ChartArea {
         let screen_y = self.chart_bottom() - self.chart_height() * norm_y;
         point(screen_x, screen_y)
     }
-
-    #[deprecated(note = "unused within the crate and examples; will be removed in 0.10")]
-    pub fn screen_to_data(&self, screen_point: Point<Pixels>) -> DataPoint {
-        let chart_width = self.chart_width();
-        let chart_height = self.chart_height();
-
-        let norm_x = (screen_point.x - self.chart_left()) / chart_width;
-        let norm_y = 1.0 - (screen_point.y - self.chart_top()) / chart_height;
-
-        let x = self.range.x_min + (self.range.x_max - self.range.x_min) * norm_x as f64;
-        let y = self.range.y_min + (self.range.y_max - self.range.y_min) * norm_y as f64;
-
-        DataPoint::new(x, y)
-    }
-}
-
-#[derive(Clone, Default)]
-pub enum AxisPosition {
-    #[default]
-    Left,
-    Right,
-    Top,
-    Bottom,
 }
 
 #[derive(Clone)]
 pub struct Axis {
-    /// Currently not rendered.
-    pub label: Option<SharedString>,
-    /// Currently not honored; the x-axis always renders on the bottom and the
-    /// y-axis on the left.
-    pub position: AxisPosition,
     pub min: Option<f64>,
     pub max: Option<f64>,
     /// Intervals between the axis ends. Zero is drawn as one interval so the
@@ -257,22 +207,17 @@ pub struct Axis {
     pub tick_count: usize,
     pub tick_format: Option<Rc<dyn Fn(f64) -> String>>,
     pub show_grid: bool,
-    /// Currently not rendered.
-    pub show_ticks: bool,
     pub show_labels: bool,
 }
 
 impl Default for Axis {
     fn default() -> Self {
         Self {
-            label: None,
-            position: AxisPosition::default(),
             min: None,
             max: None,
             tick_count: 5,
             tick_format: None,
             show_grid: true,
-            show_ticks: true,
             show_labels: true,
         }
     }
@@ -281,42 +226,6 @@ impl Default for Axis {
 impl Axis {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
-        self.label = Some(label.into());
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn position(mut self, position: AxisPosition) -> Self {
-        self.position = position;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn left(mut self) -> Self {
-        self.position = AxisPosition::Left;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn right(mut self) -> Self {
-        self.position = AxisPosition::Right;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn top(mut self) -> Self {
-        self.position = AxisPosition::Top;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn bottom(mut self) -> Self {
-        self.position = AxisPosition::Bottom;
-        self
     }
 
     pub fn range(mut self, min: f64, max: f64) -> Self {
@@ -340,12 +249,6 @@ impl Axis {
         self
     }
 
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn show_ticks(mut self, show: bool) -> Self {
-        self.show_ticks = show;
-        self
-    }
-
     pub fn show_labels(mut self, show: bool) -> Self {
         self.show_labels = show;
         self
@@ -356,64 +259,20 @@ impl Axis {
     }
 }
 
-#[derive(Clone, Default)]
-pub enum LegendPosition {
-    Top,
-    #[default]
-    Bottom,
-    Left,
-    Right,
-}
-
 #[derive(Clone)]
 pub struct Legend {
-    /// Currently not honored; the legend always renders below the chart.
-    pub position: LegendPosition,
     pub show: bool,
 }
 
 impl Default for Legend {
     fn default() -> Self {
-        Self {
-            position: LegendPosition::default(),
-            show: true,
-        }
+        Self { show: true }
     }
 }
 
 impl Legend {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn position(mut self, position: LegendPosition) -> Self {
-        self.position = position;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn top(mut self) -> Self {
-        self.position = LegendPosition::Top;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn bottom(mut self) -> Self {
-        self.position = LegendPosition::Bottom;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn left(mut self) -> Self {
-        self.position = LegendPosition::Left;
-        self
-    }
-
-    #[deprecated(note = "currently not honored by rendering; removal decided in 0.10")]
-    pub fn right(mut self) -> Self {
-        self.position = LegendPosition::Right;
-        self
     }
 
     pub fn show(mut self, show: bool) -> Self {
@@ -601,18 +460,10 @@ impl Default for Chart {
 
 impl Chart {
     pub fn new() -> Self {
-        // Assign positions directly instead of the deprecated position
-        // builders: the x-axis always renders on the bottom, the y-axis on
-        // the left.
-        let mut x_axis = Axis::new();
-        x_axis.position = AxisPosition::Bottom;
-        let mut y_axis = Axis::new();
-        y_axis.position = AxisPosition::Left;
-
         Self {
             series: Vec::new(),
-            x_axis,
-            y_axis,
+            x_axis: Axis::new(),
+            y_axis: Axis::new(),
             legend: Legend::new(),
             tooltip: TooltipConfig::new(),
             style: StyleRefinement::default(),

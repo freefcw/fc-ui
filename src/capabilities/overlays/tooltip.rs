@@ -2,7 +2,6 @@
 
 use crate::capabilities::foundation::theme::use_theme;
 use gpui::{prelude::*, *};
-use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TooltipPlacement {
@@ -13,29 +12,10 @@ pub enum TooltipPlacement {
     Right,
 }
 
-#[derive(Default)]
-#[deprecated(note = "not implemented: visibility is hover-driven; removal in 0.10")]
-pub struct TooltipState {
-    is_visible: bool,
-}
-
-#[allow(deprecated)] // self-references within the deprecated type's own impl
-impl TooltipState {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn is_visible(&self) -> bool {
-        self.is_visible
-    }
-}
-
 #[derive(IntoElement)]
 pub struct Tooltip {
     content: SharedString,
     placement: TooltipPlacement,
-    show_delay: Duration,
-    hide_delay: Duration,
     child: Option<AnyElement>,
     disabled: bool,
     max_width: Option<Pixels>,
@@ -47,8 +27,6 @@ impl Tooltip {
         Self {
             content: content.into(),
             placement: TooltipPlacement::default(),
-            show_delay: Duration::from_millis(500),
-            hide_delay: Duration::from_millis(0),
             child: None,
             disabled: false,
             max_width: Some(px(300.0)),
@@ -58,22 +36,6 @@ impl Tooltip {
 
     pub fn placement(mut self, placement: TooltipPlacement) -> Self {
         self.placement = placement;
-        self
-    }
-
-    /// Currently not implemented: visibility is pure hover-driven and the
-    /// tooltip appears immediately. The value is stored for future use.
-    #[deprecated(note = "not implemented: visibility is hover-driven; removal in 0.10")]
-    pub fn show_delay(mut self, delay: Duration) -> Self {
-        self.show_delay = delay;
-        self
-    }
-
-    /// Currently not implemented: visibility is pure hover-driven and the
-    /// tooltip disappears immediately. The value is stored for future use.
-    #[deprecated(note = "not implemented: visibility is hover-driven; removal in 0.10")]
-    pub fn hide_delay(mut self, delay: Duration) -> Self {
-        self.hide_delay = delay;
         self
     }
 

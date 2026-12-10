@@ -45,19 +45,6 @@ impl ImageItem {
     }
 }
 
-// The `Default` derive references the `#[default]` variant, which trips the
-// deprecation below; the type itself has no in-crate users.
-#[allow(deprecated)]
-#[derive(Clone, Copy, Debug, PartialEq, Default)]
-#[deprecated(note = "unused; removal in 0.10")]
-pub enum ImageViewerSize {
-    Auto,
-    #[default]
-    Contain,
-    Cover,
-    Custom(f32),
-}
-
 const MIN_ZOOM: f32 = 0.1;
 const MAX_ZOOM: f32 = 5.0;
 const ZOOM_STEP: f32 = 0.25;

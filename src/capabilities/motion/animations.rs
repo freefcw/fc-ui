@@ -673,16 +673,6 @@ pub fn shake_offset(delta: f32, max_offset: f32) -> f32 {
     (delta * std::f32::consts::PI * frequency).sin() * max_offset * decay
 }
 
-/// Calculate spring bounce with natural physics
-#[deprecated(note = "unused within the crate and examples; will be removed in 0.10")]
-pub fn spring_bounce(delta: f32, amplitude: f32) -> f32 {
-    let damping = 0.7;
-    let frequency = 1.5;
-    let decay = (-damping * delta * 10.0).exp();
-    let oscillation = (frequency * delta * std::f32::consts::PI * 2.0).sin();
-    amplitude * decay * oscillation
-}
-
 pub fn lerp_f32(from: f32, to: f32, t: f32) -> f32 {
     from + (to - from) * t.clamp(0.0, 1.0)
 }

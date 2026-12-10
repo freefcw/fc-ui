@@ -78,11 +78,6 @@ pub enum InputType {
     Url,
     /// Password input. The field masks its value.
     Password,
-    /// Search input with debounced events
-    #[deprecated(
-        note = "never interpreted by InputState; use the dedicated SearchInput component instead, will be removed in 0.10"
-    )]
-    Search,
     /// Date input (`MM/DD/YYYY`).
     Date,
     /// Time input (HH:MM format)
@@ -104,9 +99,6 @@ pub enum InputMask {
     Date,
     /// Time: HH:MM
     Time,
-    /// Custom mask pattern
-    #[deprecated(note = "never interpreted by InputState, will be removed in 0.10")]
-    Custom(&'static str),
 }
 
 /// Events emitted by the InputState
@@ -495,7 +487,7 @@ impl InputState {
         &self.content
     }
 
-    // Read accessors for the public fields, added ahead of the 0.10 field
+    // Read accessors for the public fields, added ahead of future field
     // privatization (the fields carry `#[doc(hidden)]` as the transitional
     // signal). Getters whose natural name collides with an existing builder
     // method (`placeholder`, `disabled`, `input_type`, `validation_rules`,

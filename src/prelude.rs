@@ -3,24 +3,14 @@
 pub use crate::gpui_ext::*;
 pub use crate::styled_ext::StyledExt;
 
-// Re-exports of deprecated animation abstractions kept for API compatibility
-// until 0.10; see `capabilities/motion/animate.rs` and `animation_coordinator.rs`.
-#[allow(deprecated)]
-pub use crate::animate::{
-    bounce_in as animate_bounce_in, fade_in as animate_fade_in, fade_out as animate_fade_out,
-    scale_in as animate_scale_in, slide_down as animate_slide_down,
-    slide_in_left as animate_slide_in_left, slide_in_right as animate_slide_in_right,
-    slide_up as animate_slide_up, AnimationPreset, AnimationRepeat, KeyframeAnimation,
-    StaggerConfig, Transition,
-};
 pub use crate::animated_state::AnimatedInteraction;
 pub use crate::animations::{lerp_color, lerp_f32, lerp_pixels, lerp_shadow, lerp_shadows};
 pub use crate::charts::bar_chart::{
     BarChart, BarChartData, BarChartMode, BarChartOrientation, BarChartSeries,
 };
 pub use crate::charts::chart::{
-    Axis, AxisPosition, Chart, ChartArea, ChartPadding, DataPoint, DataRange, Legend,
-    LegendPosition, Series, SeriesType, TooltipConfig,
+    Axis, Chart, ChartArea, ChartPadding, DataPoint, DataRange, Legend, Series, SeriesType,
+    TooltipConfig,
 };
 pub use crate::charts::line_chart::{LineChart, LineChartPoint, LineChartSeries};
 pub use crate::charts::pie_chart::{
@@ -66,11 +56,8 @@ pub use crate::components::hotkey_input::{
 pub use crate::components::icon::{icon, icon_button, Icon, IconSize, IconVariant};
 pub use crate::components::icon_button::IconButton;
 pub use crate::components::icon_source::IconSource;
-// `ImageViewerSize` is deprecated (unused, removal in 0.10); `expect` keeps
-// this re-export warning-free and surfaces a reminder once the type is gone.
-#[expect(deprecated)]
 pub use crate::components::image_viewer::{
-    init_image_viewer, ImageItem, ImageViewer, ImageViewerSize, ImageViewerState,
+    init_image_viewer, ImageItem, ImageViewer, ImageViewerState,
 };
 pub use crate::components::infinite_scroll::{InfiniteScroll, InfiniteScrollState, LoadingState};
 pub use crate::components::inline_edit::{InlineEdit, InlineEditState, InlineEditTrigger};
@@ -172,9 +159,7 @@ pub use crate::navigation::app_menu::{
 };
 pub use crate::navigation::breadcrumbs::{BreadcrumbItem, Breadcrumbs};
 pub use crate::navigation::file_tree::{FileNode, FileNodeKind, FileTree};
-pub use crate::navigation::menu::{
-    ContextMenu, Menu, MenuBar, MenuBarItem, MenuItem, MenuItemKind,
-};
+pub use crate::navigation::menu::{Menu, MenuBar, MenuBarItem, MenuItem, MenuItemKind};
 pub use crate::navigation::status_bar::{StatusBar, StatusItem};
 pub use crate::navigation::tabs::{TabItem, Tabs};
 pub use crate::navigation::toolbar::{
@@ -184,6 +169,7 @@ pub use crate::navigation::tree::{TreeList, TreeNode};
 pub use crate::overlays::alert_dialog::AlertDialog;
 pub use crate::overlays::bottom_sheet::{BottomSheet, BottomSheetSize};
 pub use crate::overlays::command_palette::{Command, CommandPalette, CommandPaletteState};
+pub use crate::overlays::context_menu::{ContextMenu, ContextMenuItem};
 pub use crate::overlays::dialog::{Dialog, DialogSize};
 pub use crate::overlays::hover_card::{HoverCard, HoverCardAlignment, HoverCardPosition};
 pub use crate::overlays::popover::Popover;
@@ -192,8 +178,6 @@ pub use crate::overlays::sheet::{Sheet, SheetSide, SheetSize};
 pub use crate::overlays::toast::{ToastItem, ToastManager, ToastPosition, ToastVariant};
 pub use crate::theme::{install_theme, use_theme, Theme, ThemeTokens, ThemeVariant};
 
-#[allow(deprecated)]
-pub use crate::animation_coordinator::AnimationCoordinator;
 pub use crate::content_transition::{ContentTransition, ContentTransitionState};
 pub use crate::gestures::{
     GestureDetector, GestureEvent, LongPressGesture, PanGesture, SwipeDirection, SwipeGesture,

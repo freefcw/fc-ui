@@ -110,8 +110,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removing an out-of-bounds panic path.
 - `BottomSheet` gains Escape-to-close and focus capture/restore, matching
   `Sheet` accessibility behavior.
-- `confirm_dialog::Dialog` is renamed to `DialogFrame`; the old name remains
-  as a deprecated alias until 0.10.
+- `confirm_dialog::Dialog` is renamed to `DialogFrame` (breaking).
+- `fc_ui::prelude::ContextMenu` now re-exports
+  `overlays::context_menu::ContextMenu` (alongside `ContextMenuItem`) instead
+  of the removed legacy `navigation::menu::ContextMenu` (breaking).
 - `ScrollPhysics` implementation moved from the `motion` capability to
   `capabilities::scroll::physics`; the `fc_ui::scroll_physics` public path is
   unchanged.
@@ -124,11 +126,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reduced); `Input::render` is split into sync/shake/aria/element phases.
 - Theme presets are built from a shared `from_colors` base (~700 lines of
   duplicated boilerplate removed; preset output verified byte-identical).
-- Deprecated, never-honored APIs are now flagged: `ToolbarButton::tooltip`/
-  `StatusItem::tooltip` (never rendered), chart `Axis`/`Legend` position and
-  label builders, `TooltipState`/`show_delay`/`hide_delay`, `LoadingState::Loaded`,
-  `VideoPlaybackState::Buffering`, `ImageViewerSize`, and the unused
-  `navigation::menu::ContextMenu` constructor.
 
 ### Fixed
 
@@ -179,6 +176,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sidebar unreachable focus highlight, command palette `recent_commands`,
   OTP/`hotkey_input` dead branches, and the double `fs::metadata` stat in file
   upload validation.
+
+### Removed
+
+- Legacy motion modules `animate` (`AnimationPreset`, `AnimationRepeat`,
+  `KeyframeAnimation`, `StaggerConfig`, `Transition`, and preset functions) and
+  `animation_coordinator` (`AnimationCoordinator`), along with
+  `animations::spring_bounce` (breaking). Use GPUI's `Animation` and
+  `motion::animations` helpers instead.
+- Unused `StyledExt` helpers (`stack`, `row`, `glass`, `elevated`, `ring`);
+  `StyledExt::center` remains (breaking).
+- Deprecated, never-honored APIs: `InputType::Search` (use `SearchInput`),
+  `InputMask::Custom`, `ToolbarButton::tooltip` (field and builder),
+  `StatusItem::tooltip`, `TooltipState` and `Tooltip::{show_delay, hide_delay}`,
+  `LoadingState::Loaded`, `VideoPlaybackState::Buffering`, `ImageViewerSize`,
+  `confirm_dialog::Dialog` (use `DialogFrame`), and
+  `navigation::menu::ContextMenu` (use `overlays::context_menu::ContextMenu`)
+  (breaking).
+- Unused and unhonored chart APIs: `DataPoint::xy`, `DataRange::with_padding`,
+  `ChartPadding::all`, `ChartArea::screen_to_data`, `AxisPosition`,
+  `LegendPosition`, `Axis::{label, position, show_ticks}` fields and builders
+  (`label`, `position`, `left`, `right`, `top`, `bottom`, `show_ticks`), and
+  `Legend::position` field and builders (`position`, `top`, `bottom`, `left`,
+  `right`) (breaking).
 
 ## [0.9.7] - 2026-11-02
 

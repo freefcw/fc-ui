@@ -11,9 +11,6 @@ static INFINITE_SCROLL_COUNTER: AtomicUsize = AtomicUsize::new(0);
 pub enum LoadingState {
     Idle,
     Loading,
-    /// Never constructed by the crate; kept only for source compatibility.
-    #[deprecated(note = "never constructed; removal in 0.10")]
-    Loaded,
     Error(SharedString),
     EndReached,
 }

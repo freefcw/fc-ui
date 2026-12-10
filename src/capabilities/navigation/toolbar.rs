@@ -42,12 +42,6 @@ impl ToolbarSize {
 pub struct ToolbarButton {
     pub id: SharedString,
     pub icon: IconSource,
-    /// Never rendered: tooltips require the overlays capability, which sits
-    /// outside navigation's dependency boundary.
-    #[deprecated(
-        note = "never rendered; tooltips require overlays support outside navigation's dependency boundary; removal in 0.10"
-    )]
-    pub tooltip: Option<SharedString>,
     pub variant: ToolbarButtonVariant,
     pub pressed: bool,
     pub disabled: bool,
@@ -57,28 +51,15 @@ pub struct ToolbarButton {
 
 impl ToolbarButton {
     pub fn new(id: impl Into<SharedString>, icon: impl Into<IconSource>) -> Self {
-        #[allow(deprecated)]
         Self {
             id: id.into(),
             icon: icon.into(),
-            tooltip: None,
             variant: ToolbarButtonVariant::Default,
             pressed: false,
             disabled: false,
             on_click: None,
             action_binding: None,
         }
-    }
-
-    #[deprecated(
-        note = "never rendered; tooltips require overlays support outside navigation's dependency boundary; removal in 0.10"
-    )]
-    pub fn tooltip(mut self, tooltip: impl Into<SharedString>) -> Self {
-        #[allow(deprecated)]
-        {
-            self.tooltip = Some(tooltip.into());
-        }
-        self
     }
 
     pub fn variant(mut self, variant: ToolbarButtonVariant) -> Self {
