@@ -204,11 +204,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Refreshed locked dependency versions for `libz-sys` (1.1.30 -> 1.1.32,
-  RUSTSEC-2026-0418), `pulldown-cmark` (0.13.5 -> 0.13.6, RUSTSEC-2026-0433),
-  `rustix` (1.1.5 -> 1.1.6, RUSTSEC-2026-0486), `async-executor`
-  (1.14.0 -> 1.14.1), `pin-project-lite` (0.2.17 -> 0.2.19), and
-  `serde`/`serde_core`/`serde_derive` (1.0.229 -> 1.0.230).
+- Refreshed locked dependency versions for `libz-sys` (1.1.30 -> 1.1.33,
+  RUSTSEC-2026-0418/0544), `pulldown-cmark` (0.13.5 -> 0.13.6,
+  RUSTSEC-2026-0433), `rustix` (1.1.5 -> 1.1.6, RUSTSEC-2026-0486),
+  `async-executor` (1.14.0 -> 1.14.1), `pin-project-lite` (0.2.17 -> 0.2.19),
+  and `serde`/`serde_core`/`serde_derive` (1.0.229 -> 1.0.230).
 
 ## [0.9.7] - 2026-11-02
 
