@@ -480,14 +480,6 @@ struct TextElementPrepaintState {
     selection: Option<PaintQuad>,
 }
 
-impl IntoElement for InlineEditTextElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl Element for InlineEditTextElement {
     type RequestLayoutState = ();
     type PrepaintState = TextElementPrepaintState;
@@ -643,7 +635,14 @@ impl Element for InlineEditTextElement {
             return;
         };
 
-        let _ = line.paint(bounds.origin, window.line_height(), window, cx);
+        let _ = line.paint(
+            bounds.origin,
+            window.line_height(),
+            gpui::TextAlign::Left,
+            None,
+            window,
+            cx,
+        );
 
         if focus_handle.is_focused(window) {
             if let Some(cursor) = prepaint.cursor.take() {
@@ -750,7 +749,7 @@ impl RenderOnce for InlineEdit {
                 .border_1()
                 .border_color(theme.tokens.ring)
                 .rounded(theme.tokens.radius_md)
-                .shadow(smallvec::smallvec![theme.tokens.focus_ring_light()])
+                .shadow(vec![theme.tokens.focus_ring_light()])
                 .text_size(px(14.0))
                 .font_family(theme.tokens.font_family.clone())
                 .text_color(theme.tokens.foreground)
@@ -889,7 +888,7 @@ impl RenderOnce for InlineEdit {
                             d.on_click({
                                 move |_, window, cx| {
                                     state_for_click.update(cx, |s, cx| s.start_editing(cx));
-                                    window.focus(&state_for_click.read(cx).focus_handle(cx));
+                                    window.focus(&state_for_click.read(cx).focus_handle(cx), cx);
                                 }
                             })
                         })
@@ -901,6 +900,7 @@ impl RenderOnce for InlineEdit {
                                             .update(cx, |s, cx| s.start_editing(cx));
                                         window.focus(
                                             &state_for_double_click.read(cx).focus_handle(cx),
+                                            cx,
                                         );
                                     }
                                 }
@@ -921,6 +921,7 @@ impl RenderOnce for InlineEdit {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     #[gpui::test]
     fn save_commits_edited_value_and_cancel_restores_original() {

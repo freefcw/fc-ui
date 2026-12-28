@@ -7,10 +7,10 @@ use std::{
 };
 
 use gpui::{
-    fill, point, px, relative, size, App, Axis, Bounds, ContentMask, Corner, CursorStyle, Element,
-    GlobalElementId, Hitbox, HitboxBehavior, Hsla, InspectorElementId, IntoElement, LayoutId,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Position, ScrollEvent,
-    ScrollHandle, Size, Style, Window,
+    fill, point, px, relative, size, Anchor, App, Axis, Bounds, ContentMask, CursorStyle, Element,
+    GlobalElementId, Hitbox, HitboxBehavior, Hsla, InspectorElementId, LayoutId, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, Position, ScrollEvent, ScrollHandle, Size, Style,
+    Window,
 };
 
 use crate::capabilities::foundation::theme::use_theme;
@@ -226,14 +226,6 @@ impl Scrollbar {
     }
 }
 
-impl IntoElement for Scrollbar {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 pub struct PrepaintState {
     hitbox: Hitbox,
     states: Vec<AxisPrepaintState>,
@@ -305,9 +297,10 @@ impl Element for Scrollbar {
         let mut states = vec![];
         let mut has_both = self.axis.is_both();
 
-        let scroll_size = self
-            .scroll_size
-            .unwrap_or_else(|| self.scroll_handle.max_offset() + self.scroll_handle.bounds().size);
+        let scroll_size = self.scroll_size.unwrap_or_else(|| {
+            let max_offset = self.scroll_handle.max_offset();
+            size(max_offset.x, max_offset.y) + self.scroll_handle.bounds().size
+        });
 
         for axis in self.axis.all().into_iter() {
             let is_vertical = axis == Axis::Vertical;
@@ -394,40 +387,40 @@ impl Element for Scrollbar {
 
             let thumb_length = thumb_end - thumb_start - inset * 2;
             let thumb_bounds = if is_vertical {
-                Bounds::from_corner_and_size(
-                    Corner::TopRight,
+                Bounds::from_anchor_and_size(
+                    Anchor::TopRight,
                     bounds.top_right() + point(-inset, inset + thumb_start),
                     size(WIDTH, thumb_length),
                 )
             } else if self.horizontal_at_top {
-                Bounds::from_corner_and_size(
-                    Corner::TopLeft,
+                Bounds::from_anchor_and_size(
+                    Anchor::TopLeft,
                     bounds.origin + point(inset + thumb_start, inset),
                     size(thumb_length, WIDTH),
                 )
             } else {
-                Bounds::from_corner_and_size(
-                    Corner::BottomLeft,
+                Bounds::from_anchor_and_size(
+                    Anchor::BottomLeft,
                     bounds.bottom_left() + point(inset + thumb_start, -inset),
                     size(thumb_length, WIDTH),
                 )
             };
 
             let thumb_fill_bounds = if is_vertical {
-                Bounds::from_corner_and_size(
-                    Corner::TopRight,
+                Bounds::from_anchor_and_size(
+                    Anchor::TopRight,
                     bounds.top_right() + point(-inset, inset + thumb_start),
                     size(thumb_width, thumb_length),
                 )
             } else if self.horizontal_at_top {
-                Bounds::from_corner_and_size(
-                    Corner::TopLeft,
+                Bounds::from_anchor_and_size(
+                    Anchor::TopLeft,
                     bounds.origin + point(inset + thumb_start, inset),
                     size(thumb_length, thumb_width),
                 )
             } else {
-                Bounds::from_corner_and_size(
-                    Corner::BottomLeft,
+                Bounds::from_anchor_and_size(
+                    Anchor::BottomLeft,
                     bounds.bottom_left() + point(inset + thumb_start, -inset),
                     size(thumb_length, thumb_width),
                 )
@@ -520,7 +513,7 @@ impl Element for Scrollbar {
 
                     window.set_cursor_style(CursorStyle::default(), &state.bar_hitbox);
 
-                    window.paint_layer(hitbox_bounds, |cx| {
+                    window.paint_layer(|cx| {
                         cx.paint_quad(fill(state.bounds, state.bg));
 
                         cx.paint_quad(

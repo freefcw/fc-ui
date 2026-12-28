@@ -93,7 +93,7 @@ fn setup(cx: &mut TestAppContext) -> (gpui::Entity<SheetHost>, &mut gpui::Visual
 }
 
 fn draw(cx: &mut gpui::VisualTestContext) {
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 }
 
 /// Advance the clock past the sheet's enter animation (300 ms) and redraw, so
@@ -134,7 +134,7 @@ fn sheet_captures_focus_and_restores_the_previous_element_on_close(cx: &mut Test
     let anchor = cx.update(|_, cx| host.read(cx).anchor.clone());
 
     // Focus the anchor before the sheet exists.
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
     assert!(cx.update(|window, _| anchor.is_focused(window)));
 
@@ -163,7 +163,7 @@ fn sheet_captures_focus_and_restores_the_previous_element_on_close(cx: &mut Test
 fn programmatic_unmount_restores_the_previous_focus_without_on_close(cx: &mut TestAppContext) {
     let (host, cx) = setup(cx);
     let anchor = cx.update(|_, cx| host.read(cx).anchor.clone());
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
 
     host.update(cx, |host, cx| host.open(cx));
@@ -193,18 +193,18 @@ fn programmatic_unmount_preserves_the_hosts_new_focus(cx: &mut TestAppContext) {
             host.sheet_child_focus.clone(),
         )
     });
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
     host.update(cx, |host, cx| host.open(cx));
     draw(cx);
-    cx.update(|window, _| window.focus(&sheet_child_focus));
+    cx.update(|window, cx| window.focus(&sheet_child_focus, cx));
     draw(cx);
 
     host.update(cx, |host, cx| {
         host.sheet_open = false;
         cx.notify();
     });
-    cx.update(|window, _| window.focus(&next_focus));
+    cx.update(|window, cx| window.focus(&next_focus, cx));
     draw(cx);
     cx.run_until_parked();
     draw(cx);
@@ -224,11 +224,11 @@ fn programmatic_unmount_restores_focus_from_a_sheet_child_in_an_inactive_window(
         let host = host.read(cx);
         (host.anchor.clone(), host.sheet_child_focus.clone())
     });
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
     host.update(cx, |host, cx| host.open(cx));
     draw(cx);
-    cx.update(|window, _| window.focus(&sheet_child_focus));
+    cx.update(|window, cx| window.focus(&sheet_child_focus, cx));
     draw(cx);
 
     host.update(cx, |host, cx| {
@@ -247,7 +247,7 @@ fn programmatic_unmount_restores_focus_from_a_sheet_child_in_an_inactive_window(
 fn reopening_after_escape_captures_and_restores_focus_again(cx: &mut TestAppContext) {
     let (host, cx) = setup(cx);
     let anchor = cx.update(|_, cx| host.read(cx).anchor.clone());
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
 
     for expected_close_count in 1..=2 {

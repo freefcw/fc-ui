@@ -910,7 +910,7 @@ mod tests {
     fn assert_auto_sized_root_fills_viewport(direction: RootDirection, cx: &mut TestAppContext) {
         let (_, cx) = cx.add_window_view(move |_, _| AutoSizedRootView { direction });
 
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         let initial_viewport = cx.update(|window, _| window.viewport_size());
         let initial_root = cx
             .debug_bounds("auto-sized-stack-root")
@@ -919,7 +919,7 @@ mod tests {
 
         let resized_viewport = size(px(640.0), px(360.0));
         cx.simulate_resize(resized_viewport);
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         let resized_root = cx
             .debug_bounds("auto-sized-stack-root")
             .expect("the resized stack root should expose its bounds");

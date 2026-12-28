@@ -230,7 +230,7 @@ impl CommandPalette {
         // A palette is opened to be used: focus the query field so typing
         // works immediately and the palette's "CommandPalette" key context
         // is active for the scoped navigation bindings.
-        window.focus(&search_input.read(cx).focus_handle(cx));
+        window.focus(&search_input.read(cx).focus_handle(cx), cx);
 
         Self {
             state,
@@ -285,7 +285,7 @@ impl Render for CommandPalette {
                     }
                 }),
             )
-            .on_scroll_wheel(|_, _, _| {})
+            .on_scroll(|_, _, _| {})
             .key_context("CommandPalette")
             .track_focus(&self.focus_handle)
             .on_action(cx.listener(|this, _: &NavigateUp, _window, cx| {

@@ -2,8 +2,7 @@
 
 use fc_ui::prelude::*;
 use gpui::{
-    div, px, rgb, size, App, Application, Bounds, Context, FontWeight, Window, WindowBounds,
-    WindowOptions,
+    div, px, rgb, size, App, Bounds, Context, FontWeight, Window, WindowBounds, WindowOptions,
 };
 
 struct TestScrollContainer {}
@@ -67,7 +66,7 @@ impl Render for TestScrollContainer {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(600.), px(600.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -76,7 +75,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| TestScrollContainer {}),
         )
-        .unwrap();
+        .detach();
         cx.activate(true);
     });
 }

@@ -82,7 +82,7 @@ impl OverlayFocusGuard {
             return;
         }
         self.previous_focus = window.focused(cx);
-        window.focus(target);
+        window.focus(target, cx);
         self.focused = true;
         self.subscription = Some(cx.on_focus_lost(window, move |owner, window, cx| {
             let guard = guard_in(owner);
@@ -96,11 +96,11 @@ impl OverlayFocusGuard {
 
     /// Move focus back to the element that was focused before the overlay
     /// captured it, falling back to the window's focus-lost restore target.
-    pub(crate) fn restore_focus(&mut self, window: &mut Window, cx: &App) {
+    pub(crate) fn restore_focus(&mut self, window: &mut Window, cx: &mut App) {
         if let Some(previous_focus) = self.previous_focus.take() {
-            window.focus(&previous_focus);
+            window.focus(&previous_focus, cx);
         } else if let Some(restore_target) = window.focus_lost_restore_target(cx) {
-            window.focus(&restore_target);
+            window.focus(&restore_target, cx);
         }
     }
 }
@@ -236,7 +236,7 @@ pub(crate) struct MenuRowChrome {
     pub padding_x: Pixels,
     /// Vertical padding.
     pub padding_y: Pixels,
-    /// Corner radius.
+    /// Anchor radius.
     pub radius: Pixels,
     /// Icon size.
     pub icon_size: Pixels,

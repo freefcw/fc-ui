@@ -517,6 +517,7 @@ impl RenderOnce for Textarea {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::{cell::Cell, rc::Rc};
 
     struct TextareaRenderTestView {
@@ -595,12 +596,9 @@ mod tests {
         });
 
         window.draw();
-        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
-        let handle: AnyWindowHandle = window.handle().into();
-        app.raw_context_mut()
-            .simulate_keystrokes(handle, "backspace");
-        app.flush();
+        window.simulate_keystroke("backspace");
 
         app.update(|cx| {
             assert_eq!(state.read(cx).content(), "hell");
@@ -642,10 +640,10 @@ mod tests {
         });
         window.draw();
         window.draw();
-        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
         // Moving focus elsewhere drives the blur -> validate_on_blur path.
-        window.update(|_, window, cx| cx.focus_handle().focus(window));
+        window.update(|_, window, cx| cx.focus_handle().focus(window, cx));
         window.draw();
 
         assert_eq!(validate_errors.get(), 1);
@@ -664,11 +662,9 @@ mod tests {
             state: state.clone(),
         });
         window.draw();
-        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
-        let handle: AnyWindowHandle = window.handle().into();
-        app.raw_context_mut().simulate_keystrokes(handle, "abcde");
-        app.flush();
+        window.simulate_input("abcde");
 
         app.update(|cx| assert_eq!(state.read(cx).content(), "abc"));
     }
@@ -777,9 +773,9 @@ mod tests {
             state: state.clone(),
         });
         window.draw();
-        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
-        window.update(|_, window, cx| cx.focus_handle().focus(window));
+        window.update(|_, window, cx| cx.focus_handle().focus(window, cx));
         window.draw();
         window.update(|_, window, cx| {
             state.update(cx, |state, cx| state.set_value("changed", window, cx));

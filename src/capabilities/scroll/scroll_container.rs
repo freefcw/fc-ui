@@ -26,7 +26,7 @@ fn apply_scroll_behavior(
             let physics_c = physics.clone();
             let handle_c = handle.clone();
             let dir = direction;
-            scrollable = scrollable.on_scroll_wheel(move |event, window, _cx| {
+            scrollable = scrollable.on_scroll(move |event, window, _cx| {
                 physics_c.handle_scroll_event(&handle_c, dir, event, window);
             });
         }
@@ -184,10 +184,10 @@ impl PhysicsScrollState {
         let max_offset = handle.max_offset();
         inner
             .physics_y
-            .set_bounds(0.0, f32::from(max_offset.height).max(0.0));
+            .set_bounds(0.0, f32::from(max_offset.y).max(0.0));
         inner
             .physics_x
-            .set_bounds(0.0, f32::from(max_offset.width).max(0.0));
+            .set_bounds(0.0, f32::from(max_offset.x).max(0.0));
 
         match direction {
             ScrollDirection::Vertical => inner.physics_y.apply_delta(-delta_y),
@@ -291,7 +291,7 @@ fn drive_physics_frame(
             offset.y = if inner.physics_y.is_overscrolled() {
                 px(-position)
             } else {
-                px(-position).clamp(-max_offset.height, px(0.))
+                px(-position).clamp(-max_offset.y, px(0.))
             };
         }
         if x_managed {
@@ -299,7 +299,7 @@ fn drive_physics_frame(
             offset.x = if inner.physics_x.is_overscrolled() {
                 px(-position)
             } else {
-                px(-position).clamp(-max_offset.width, px(0.))
+                px(-position).clamp(-max_offset.x, px(0.))
             };
         }
         handle_c.set_offset(offset);
@@ -607,7 +607,7 @@ impl ScrollList {
     #[track_caller]
     pub fn new() -> Self {
         Self {
-            scroll_container: ScrollContainer::vertical().flex_grow(),
+            scroll_container: ScrollContainer::vertical().flex_grow_1(),
             stack: VStack::new(),
         }
     }
@@ -689,6 +689,7 @@ mod tests {
     use crate::capabilities::scroll::uniform_virtual_list::{
         hlist_uniform, hlist_variable, vlist_uniform, vlist_variable, ItemExtentProvider,
     };
+    use core::prelude::v1::test;
     use gpui::{TestAppContext, VisualTestContext};
     use std::cell::Cell;
 
@@ -725,7 +726,7 @@ mod tests {
             );
             // Exercise the production binding and wheel handler using the
             // same resolution scope in which the selected state is observed.
-            container.render(window, cx).into_any_element()
+            gpui::RenderOnce::render(container, window, cx).into_any_element()
         }
     }
 
@@ -761,7 +762,7 @@ mod tests {
         let tops = [Rc::new(Cell::new(px(0.))), Rc::new(Cell::new(px(0.)))];
         let (_, cx) = cx.add_window_view(|_, _| SiblingContainersHost { tops: tops.clone() });
         send_wheel(cx);
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         assert_eq!(tops[0].get(), px(-40.));
         assert_eq!(tops[1].get(), px(0.), "the sibling keeps its own offset");
     }
@@ -799,7 +800,7 @@ mod tests {
                 physics: physics.clone(),
                 physics_first,
             });
-            cx.update(|window, cx| window.draw(cx).clear());
+            cx.update(|window, cx| window.draw(cx).clear(cx));
             let mut simulation = physics.inner.borrow().physics_y.clone();
             simulation.apply_delta(40.);
             assert!(
@@ -849,7 +850,7 @@ mod tests {
             host.momentum = false;
             cx.notify();
         });
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         let third = states.borrow().last().unwrap().clone();
         assert!(Rc::ptr_eq(&first.inner, &third.inner));
         let mut simulation = first.inner.borrow().physics_y.clone();
@@ -914,14 +915,14 @@ mod tests {
             variable,
         });
         // Publish the old 300px scroll range into the default handle first.
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         for (item_count, expected_target) in [(100, 1000.), (20, 300.)] {
             host.update(cx, |host, cx| {
                 host.item_count = item_count;
                 host.request = Some(50);
                 cx.notify();
             });
-            cx.update(|window, cx| window.draw(cx).clear());
+            cx.update(|window, cx| window.draw(cx).clear(cx));
             let inner = physics.inner.borrow();
             let target = inner
                 .scroll_target
@@ -988,7 +989,7 @@ mod tests {
     }
 
     fn send_wheel(cx: &mut VisualTestContext) {
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         cx.simulate_event(ScrollEvent {
             position: point(px(50.), px(50.)),
             delta: ScrollDelta::Pixels(point(px(0.), px(-40.))),

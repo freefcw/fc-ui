@@ -68,7 +68,7 @@ impl Render for FileUploadDemoApp {
 }
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         fc_ui::init(cx);
         install_theme(cx, Theme::dark());
 
@@ -80,6 +80,6 @@ fn main() {
             },
             |_, cx| cx.new(FileUploadDemoApp::new),
         )
-        .unwrap();
+        .detach();
     });
 }

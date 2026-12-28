@@ -154,7 +154,7 @@ impl Render for SidebarDemo {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -176,7 +176,7 @@ fn main() {
                 cx.activate(false);
                 cx.new(|cx| SidebarDemo::new(cx))
             })
-            .unwrap();
+            .detach();
         });
 }
 

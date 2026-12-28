@@ -57,7 +57,6 @@
     "empty_state_demo": [],
     "file_tree_demo": [],
     "file_upload_demo": [],
-    "gpui_extensions_showcase": [],
     "hotkey_input_demo": [],
     "hover_card_styled_demo": [],
     "html_demo": [
@@ -154,9 +153,7 @@
     "virtual_list_demo": []
   },
   "features": {
-    "accessibility": [
-      "gpui/accessibility"
-    ],
+    "accessibility": [],
     "audio": [
       "dep:rodio"
     ],
@@ -251,54 +248,22 @@
       "image-format-tiff",
       "image-format-webp"
     ],
-    "image-format-avif": [
-      "gpui/image-format-avif"
-    ],
-    "image-format-bmp": [
-      "gpui/image-format-bmp"
-    ],
-    "image-format-dds": [
-      "gpui/image-format-dds"
-    ],
-    "image-format-exr": [
-      "gpui/image-format-exr"
-    ],
-    "image-format-farbfeld": [
-      "gpui/image-format-farbfeld"
-    ],
-    "image-format-gif": [
-      "gpui/image-format-gif"
-    ],
-    "image-format-hdr": [
-      "gpui/image-format-hdr"
-    ],
-    "image-format-ico": [
-      "gpui/image-format-ico"
-    ],
-    "image-format-jpeg": [
-      "gpui/image-format-jpeg"
-    ],
-    "image-format-png": [
-      "gpui/image-format-png"
-    ],
-    "image-format-pnm": [
-      "gpui/image-format-pnm"
-    ],
-    "image-format-qoi": [
-      "gpui/image-format-qoi"
-    ],
-    "image-format-tga": [
-      "gpui/image-format-tga"
-    ],
-    "image-format-tiff": [
-      "gpui/image-format-tiff"
-    ],
-    "image-format-webp": [
-      "gpui/image-format-webp"
-    ],
-    "image-rayon": [
-      "gpui/image-rayon"
-    ],
+    "image-format-avif": [],
+    "image-format-bmp": [],
+    "image-format-dds": [],
+    "image-format-exr": [],
+    "image-format-farbfeld": [],
+    "image-format-gif": [],
+    "image-format-hdr": [],
+    "image-format-ico": [],
+    "image-format-jpeg": [],
+    "image-format-png": [],
+    "image-format-pnm": [],
+    "image-format-qoi": [],
+    "image-format-tga": [],
+    "image-format-tiff": [],
+    "image-format-webp": [],
+    "image-rayon": [],
     "markdown": [
       "dep:pulldown-cmark"
     ],

@@ -164,7 +164,7 @@ impl Dialog {
         self
     }
 
-    fn restore_previous_focus(&mut self, window: &mut Window, cx: &App) {
+    fn restore_previous_focus(&mut self, window: &mut Window, cx: &mut App) {
         self.focus_guard.restore_focus(window, cx);
     }
 
@@ -245,7 +245,6 @@ impl Render for Dialog {
                     .when_some(self.description.clone(), |this, description| {
                         this.aria_description(description)
                     })
-                    .aria_modal(true)
                     .occlude()
                     .key_context("Dialog")
                     .track_focus(&self.focus_handle)

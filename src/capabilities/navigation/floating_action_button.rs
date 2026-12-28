@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use crate::capabilities::foundation::theme::use_theme;
-use crate::capabilities::motion::animations::{durations, easings};
+use crate::capabilities::motion::animations::{delayed_animation, durations, easings};
 
 type FABActionHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
@@ -195,7 +195,7 @@ impl RenderOnce for FloatingActionButton {
                     .text_size(icon_size)
                     .font_weight(FontWeight::BOLD)
                     .cursor_pointer()
-                    .shadow(smallvec::smallvec![BoxShadow {
+                    .shadow(vec![BoxShadow {
                         color: hsla(0.0, 0.0, 0.0, 0.2),
                         offset: point(px(0.0), px(4.0)),
                         blur_radius: px(12.0),
@@ -243,7 +243,7 @@ impl RenderOnce for FloatingActionButton {
                                 .text_color(theme.tokens.secondary_foreground)
                                 .text_size(action_icon_size)
                                 .cursor_pointer()
-                                .shadow(smallvec::smallvec![BoxShadow {
+                                .shadow(vec![BoxShadow {
                                     color: hsla(0.0, 0.0, 0.0, 0.15),
                                     offset: point(px(0.0), px(2.0)),
                                     blur_radius: px(8.0),
@@ -261,9 +261,11 @@ impl RenderOnce for FloatingActionButton {
                                         format!("fab-action-anim-{}-{}", idx, animation_version)
                                             .into(),
                                     ),
-                                    Animation::new(durations::FAST)
-                                        .with_easing(easings::ease_out_cubic)
-                                        .with_delay(delay),
+                                    delayed_animation(
+                                        delay,
+                                        durations::FAST,
+                                        easings::ease_out_cubic,
+                                    ),
                                     move |el, delta| el.opacity(delta).mt(px(-8.0 * (1.0 - delta))),
                                 )
                         }),

@@ -1,5 +1,5 @@
 use fc_ui::{
-    components::{scrollable::scrollable_vertical, text::*},
+    components::{scrollable::scrollable_vertical, text::Text, text::*},
     theme::{install_theme, use_theme, Theme},
 };
 use gpui::*;
@@ -383,7 +383,7 @@ impl Render for TextDemo {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         // Initialize the UI library
         fc_ui::init(cx);
 
@@ -403,7 +403,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| TextDemo),
         )
-        .unwrap();
+        .detach();
 
         cx.activate(true);
     });

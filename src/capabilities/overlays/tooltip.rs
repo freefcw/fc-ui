@@ -114,8 +114,8 @@ impl RenderOnce for Tooltip {
                             anchored()
                                 .snap_to_window_with_margin(px(8.0))
                                 .anchor(match placement {
-                                    TooltipPlacement::Top => Corner::BottomLeft,
-                                    _ => Corner::TopLeft,
+                                    TooltipPlacement::Top => Anchor::BottomLeft,
+                                    _ => Anchor::TopLeft,
                                 })
                                 .child(tooltip_box),
                         )

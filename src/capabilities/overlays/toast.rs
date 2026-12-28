@@ -376,7 +376,8 @@ impl EventEmitter<()> for ToastManager {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{Empty, TestApp};
+    use core::prelude::v1::test;
+    use gpui::Empty;
 
     #[gpui::test]
     fn zero_capacity_keeps_only_the_latest_toast() {

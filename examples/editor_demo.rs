@@ -258,7 +258,7 @@ fn shortcut_row(keys: impl Into<String>, description: impl Into<String>) -> impl
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         // Initialize the UI library
         fc_ui::init(cx);
 
@@ -278,7 +278,7 @@ fn main() {
             },
             |_, cx| cx.new(|cx| EditorDemo::new(cx)),
         )
-        .unwrap();
+        .detach();
 
         cx.activate(true);
     });

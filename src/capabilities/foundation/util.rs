@@ -77,6 +77,7 @@ impl ScrollHandleOffsetable for ScrollHandle {
     }
 
     fn content_size(&self) -> Size<Pixels> {
-        self.max_offset() + self.bounds().size
+        let max_offset = self.max_offset();
+        gpui::size(max_offset.x, max_offset.y) + self.bounds().size
     }
 }

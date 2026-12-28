@@ -978,7 +978,7 @@ impl ShowcaseApp {
 }
 
 fn main() {
-    Application::new().run(move |cx| {
+    gpui_platform::application().run(move |cx| {
         let bounds = Bounds::centered(None, size(px(960.0), px(800.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -994,6 +994,6 @@ fn main() {
                 cx.new(ShowcaseApp::new)
             },
         )
-        .unwrap();
+        .detach();
     });
 }

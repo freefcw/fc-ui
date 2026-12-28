@@ -92,7 +92,7 @@ impl RenderOnce for GlassMorphism {
             .base
             .bg(bg_color)
             .rounded(theme.tokens.radius_lg)
-            .shadow(smallvec::smallvec![shadow]);
+            .shadow(vec![shadow]);
 
         // gpui 不支持单边异色边框，统一使用单一 border_color。
         if self.show_border {

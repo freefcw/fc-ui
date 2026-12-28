@@ -143,7 +143,6 @@ impl RenderOnce for Collapsible {
                         row.id(id)
                             .role(Role::Button)
                             .aria_expanded(is_open)
-                            .aria_disabled(disabled)
                             .when(!disabled, |this| {
                                 this.track_focus(&focus_handle.clone().tab_index(0).tab_stop(true))
                             })

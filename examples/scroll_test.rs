@@ -34,7 +34,7 @@ impl Render for ScrollTestApp {
 }
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         // Initialize fc-ui
         fc_ui::init(cx);
 
@@ -53,6 +53,6 @@ fn main() {
             },
             |_window, cx| cx.new(|_cx| ScrollTestApp),
         )
-        .unwrap();
+        .detach();
     });
 }

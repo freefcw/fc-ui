@@ -25,7 +25,7 @@ fn dragging_the_default_selection_uses_the_rendered_bounds(cx: &mut TestAppConte
     let (_, cx) = cx.add_window_view(move |_, _| CropHost {
         state: state_for_view,
     });
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 
     cx.simulate_mouse_down(
         point(px(100.), px(100.)),

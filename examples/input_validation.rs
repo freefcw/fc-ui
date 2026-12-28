@@ -635,7 +635,7 @@ impl Render for ValidationDemoApp {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -662,6 +662,6 @@ fn main() {
                 },
                 |_window, cx| cx.new(ValidationDemoApp::new),
             )
-            .unwrap();
+            .detach();
         });
 }

@@ -66,11 +66,11 @@ fn popover_flips_above_trigger_without_overlapping_at_bottom_edge(cx: &mut TestA
 
     let (_, cx) = cx.add_window_view(|_, _| PopoverBottomEdgeView);
     cx.simulate_resize(size(px(400.0), px(300.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let trigger = debug_bounds(cx, "popover-trigger");
     cx.simulate_click(trigger.center(), Modifiers::default());
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let panel = debug_bounds(cx, "popover-panel");
     assert!(
@@ -122,11 +122,11 @@ fn select_dropdown_flips_above_trigger_at_bottom_edge(cx: &mut TestAppContext) {
         }
     });
     cx.simulate_resize(size(px(400.0), px(320.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let trigger = debug_bounds(cx, "select-host");
     cx.simulate_click(trigger.center(), Modifiers::default());
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     // Clicking above the bottom-docked trigger selects an option from the
     // flipped dropdown, proving it opened cleanly above the trigger.
@@ -181,11 +181,11 @@ fn combobox_dropdown_flips_above_trigger_at_bottom_edge(cx: &mut TestAppContext)
         }
     });
     cx.simulate_resize(size(px(400.0), px(320.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let trigger = debug_bounds(cx, "combobox-host");
     cx.simulate_click(trigger.center(), Modifiers::default());
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     cx.simulate_click(
         point(trigger.left() + px(32.0), trigger.top() - px(24.0)),
@@ -236,7 +236,7 @@ fn menubar_dropdown_flips_above_trigger_at_bottom_edge(cx: &mut TestAppContext) 
         }
     });
     cx.simulate_resize(size(px(400.0), px(300.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let bar_bounds = debug_bounds(cx, "menubar-host");
     cx.simulate_mouse_down(
@@ -244,7 +244,7 @@ fn menubar_dropdown_flips_above_trigger_at_bottom_edge(cx: &mut TestAppContext) 
         MouseButton::Left,
         Modifiers::default(),
     );
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     // Clicking above the bottom-docked bar must hit an item in the flipped
     // dropdown menu, proving it rendered above the trigger without overlapping.
@@ -303,13 +303,13 @@ fn hover_card_flips_above_trigger_when_positioned_at_bottom_edge(cx: &mut TestAp
     let (view, cx) = cx.add_window_view(|_, _| HoverCardBottomEdgeView { open: false });
     cx.simulate_resize(size(px(400.0), px(300.0)));
     // First draw measures trigger_bounds into HoverCardState.
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     view.update(cx, |view, cx| {
         view.open = true;
         cx.notify();
     });
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let trigger = debug_bounds(cx, "hover-trigger");
     let card = debug_bounds(cx, "hover-content");
@@ -358,9 +358,9 @@ fn hover_card_mounted_already_open_flips_after_initial_bounds_measure(cx: &mut T
 
     let (_, cx) = cx.add_window_view(|_, _| InitiallyOpenHoverCardView);
     cx.simulate_resize(size(px(400.0), px(300.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
     cx.run_until_parked();
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let trigger = debug_bounds(cx, "initial-hover-trigger");
     let card = debug_bounds(cx, "initial-hover-content");

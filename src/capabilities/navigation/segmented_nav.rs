@@ -174,7 +174,7 @@ impl RenderOnce for SegmentedNav {
                         .bottom(px(4.0))
                         .rounded(theme.tokens.radius_sm)
                         .bg(theme.tokens.background)
-                        .shadow(smallvec::smallvec![BoxShadow {
+                        .shadow(vec![BoxShadow {
                             color: hsla(0.0, 0.0, 0.0, 0.08),
                             offset: point(px(0.0), px(1.0)),
                             blur_radius: px(3.0),

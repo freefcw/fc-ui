@@ -1,8 +1,7 @@
 // Absolute minimal test to debug ScrollContainer
 
 use gpui::{
-    div, prelude::*, px, rgb, size, App, Application, Bounds, Context, Window, WindowBounds,
-    WindowOptions,
+    div, prelude::*, px, rgb, size, App, Bounds, Context, Window, WindowBounds, WindowOptions,
 };
 
 struct MinimalTest {}
@@ -57,7 +56,7 @@ impl Render for MinimalTest {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(600.), px(600.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -66,7 +65,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| MinimalTest {}),
         )
-        .unwrap();
+        .detach();
         cx.activate(true);
     });
 }

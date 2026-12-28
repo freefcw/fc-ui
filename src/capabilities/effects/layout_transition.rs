@@ -3,7 +3,7 @@
 use gpui::{prelude::FluentBuilder as _, *};
 use std::time::Duration;
 
-use crate::capabilities::motion::animations::{durations, easings};
+use crate::capabilities::motion::animations::{delayed_animation, durations, easings};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum LayoutAnimation {
@@ -99,9 +99,7 @@ impl RenderOnce for LayoutTransition {
                                 ElementId::Name(
                                     format!("{}-lt-anim-{}-{}", id, idx, version).into(),
                                 ),
-                                Animation::new(duration)
-                                    .with_easing(easings::ease_out_cubic)
-                                    .with_delay(delay),
+                                delayed_animation(delay, duration, easings::ease_out_cubic),
                                 move |el, delta| match animation {
                                     LayoutAnimation::FadeUp => {
                                         el.opacity(delta).mt(px(-12.0 * (1.0 - delta)))

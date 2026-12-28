@@ -50,7 +50,7 @@
 //! div().with_animation(
 //!     "bounce",
 //!     presets::bounce_in(),
-//!     |el, delta| el.scale(delta)
+//!     |el, delta| el.opacity(delta)
 //! )
 //! ```
 //!
@@ -457,6 +457,32 @@ pub fn bounce_smooth(duration: Duration) -> Animation {
 /// Creates an elastic spring animation
 pub fn spring_animation(duration: Duration) -> Animation {
     Animation::new(duration).with_easing(easings::smooth_spring)
+}
+
+/// Creates a one-shot [`Animation`] that holds `easing(0.0)` for `delay` before
+/// running `duration` with `easing`.
+pub fn delayed_animation(
+    delay: Duration,
+    duration: Duration,
+    easing: impl Fn(f32) -> f32 + 'static,
+) -> Animation {
+    if delay.is_zero() {
+        return Animation::new(duration).with_easing(easing);
+    }
+    if duration.is_zero() {
+        return Animation::new(delay)
+            .with_easing(move |t| if t < 1.0 { easing(0.0) } else { easing(1.0) });
+    }
+    let total = delay.saturating_add(duration);
+    let split = (delay.as_secs_f64() / total.as_secs_f64()) as f32;
+    let active_span = (1.0 - split).max(f32::EPSILON);
+    Animation::new(total).with_easing(move |t| {
+        if t <= split {
+            easing(0.0)
+        } else {
+            easing(((t - split) / active_span).clamp(0.0, 1.0))
+        }
+    })
 }
 
 /// Pre-configured animation presets with optimal settings

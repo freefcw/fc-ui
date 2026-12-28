@@ -25,41 +25,41 @@ pub enum HoverCardAlignment {
 fn attachment_geometry(
     position: HoverCardPosition,
     alignment: HoverCardAlignment,
-) -> (Corner, Corner, Point<Pixels>) {
+) -> (Anchor, Anchor, Point<Pixels>) {
     match (position, alignment) {
         (HoverCardPosition::Bottom, HoverCardAlignment::End) => (
-            Corner::BottomRight,
-            Corner::TopRight,
+            Anchor::BottomRight,
+            Anchor::TopRight,
             point(px(0.0), px(8.0)),
         ),
         (HoverCardPosition::Bottom, _) => {
-            (Corner::BottomLeft, Corner::TopLeft, point(px(0.0), px(8.0)))
+            (Anchor::BottomLeft, Anchor::TopLeft, point(px(0.0), px(8.0)))
         }
         (HoverCardPosition::Top, HoverCardAlignment::End) => (
-            Corner::TopRight,
-            Corner::BottomRight,
+            Anchor::TopRight,
+            Anchor::BottomRight,
             point(px(0.0), px(-8.0)),
         ),
         (HoverCardPosition::Top, _) => (
-            Corner::TopLeft,
-            Corner::BottomLeft,
+            Anchor::TopLeft,
+            Anchor::BottomLeft,
             point(px(0.0), px(-8.0)),
         ),
         (HoverCardPosition::Right, HoverCardAlignment::End) => (
-            Corner::BottomRight,
-            Corner::BottomLeft,
+            Anchor::BottomRight,
+            Anchor::BottomLeft,
             point(px(8.0), px(0.0)),
         ),
         (HoverCardPosition::Right, _) => {
-            (Corner::TopRight, Corner::TopLeft, point(px(8.0), px(0.0)))
+            (Anchor::TopRight, Anchor::TopLeft, point(px(8.0), px(0.0)))
         }
         (HoverCardPosition::Left, HoverCardAlignment::End) => (
-            Corner::BottomLeft,
-            Corner::BottomRight,
+            Anchor::BottomLeft,
+            Anchor::BottomRight,
             point(px(-8.0), px(0.0)),
         ),
         (HoverCardPosition::Left, _) => {
-            (Corner::TopLeft, Corner::TopRight, point(px(-8.0), px(0.0)))
+            (Anchor::TopLeft, Anchor::TopRight, point(px(-8.0), px(0.0)))
         }
     }
 }
@@ -281,7 +281,7 @@ impl RenderOnce for HoverCard {
                     .border_1()
                     .border_color(theme.tokens.border)
                     .rounded(theme.tokens.radius_md)
-                    .shadow(smallvec::smallvec![BoxShadow {
+                    .shadow(vec![BoxShadow {
                         color: hsla(0.0, 0.0, 0.0, 0.1),
                         offset: point(px(0.0), px(4.0)),
                         blur_radius: px(12.0),

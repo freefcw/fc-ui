@@ -1135,13 +1135,6 @@ struct TextareaPrepaintState {
     selections: Vec<PaintQuad>,
 }
 
-impl IntoElement for TextareaTextElement {
-    type Element = Self;
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl Element for TextareaTextElement {
     type RequestLayoutState = ();
     type PrepaintState = TextareaPrepaintState;
@@ -1504,8 +1497,8 @@ pub fn wire_actions(state: &Entity<TextareaState>, window: &mut Window, cx: &App
         .track_scroll(&scroll_handle)
         .overflow_y_scroll()
         .when(!disabled, |this| {
-            let this = this.on_mouse_down(MouseButton::Left, move |_event, window, _cx| {
-                window.focus(&focus_handle_for_mouse);
+            let this = this.on_mouse_down(MouseButton::Left, move |_event, window, cx| {
+                window.focus(&focus_handle_for_mouse, cx);
             });
             attach_action_handlers!(
                 this,
@@ -1544,6 +1537,7 @@ pub fn wire_actions(state: &Entity<TextareaState>, window: &mut Window, cx: &App
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
 
     struct TestView {
         state: Entity<TextareaState>,

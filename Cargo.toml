@@ -24,7 +24,8 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 # Core Framework
-gpui = { package = "fc-gpui", version = "0.14.1", default-features = false, features = ["font-kit", "wayland", "x11", "windows-manifest"] }
+gpui = { version = "0.3", default-features = false, features = ["font-kit", "wayland", "x11", "windows-manifest"] }
+anyhow = "1.0"
 smallvec = "1.13.2"
 
 # Text Processing
@@ -82,7 +83,8 @@ markup5ever_rcdom = { version = "0.39", optional = true }
 rodio = { version = "0.23", default-features = false, features = ["playback", "flac", "mp3", "vorbis", "wav"], optional = true }
 
 [dev-dependencies]
-gpui = { package = "fc-gpui", version = "0.14.1", default-features = false, features = ["image-format-jpeg", "test-support"] }
+gpui = { version = "0.3", default-features = false, features = ["test-support"] }
+gpui_platform = { version = "0.3", features = ["test-support"] }
 anyhow = "1.0"
 image = { version = "0.25", default-features = false }
 serde_json = "1.0"
@@ -95,7 +97,8 @@ default = [
     "image-format-png",
     "image-format-jpeg",
 ]
-accessibility = ["gpui/accessibility"]
+# Official GPUI 0.3 enables AccessKit unconditionally; kept as a compatibility feature flag.
+accessibility = []
 http = ["dep:reqwest"]
 http-system-proxy = ["http", "reqwest/macos-system-configuration"]
 markdown = ["dep:pulldown-cmark"]
@@ -103,6 +106,8 @@ html-render = ["dep:html5ever", "dep:markup5ever_rcdom"]
 audio = ["dep:rodio"]
 qrcode = ["dep:qrcode"]
 editor = ["dep:ropey", "dep:tree-sitter"]
+# Official GPUI 0.3 bundles standard image decoders directly; per-format features are
+# retained as backwards-compatible no-op flags until upstream supports fine-grained gating.
 image-default-formats = [
     "image-format-avif",
     "image-format-bmp",
@@ -120,22 +125,22 @@ image-default-formats = [
     "image-format-tiff",
     "image-format-webp",
 ]
-image-format-avif = ["gpui/image-format-avif"]
-image-format-bmp = ["gpui/image-format-bmp"]
-image-format-dds = ["gpui/image-format-dds"]
-image-format-exr = ["gpui/image-format-exr"]
-image-format-farbfeld = ["gpui/image-format-farbfeld"]
-image-format-gif = ["gpui/image-format-gif"]
-image-format-hdr = ["gpui/image-format-hdr"]
-image-format-ico = ["gpui/image-format-ico"]
-image-format-jpeg = ["gpui/image-format-jpeg"]
-image-format-png = ["gpui/image-format-png"]
-image-format-pnm = ["gpui/image-format-pnm"]
-image-format-qoi = ["gpui/image-format-qoi"]
-image-format-tga = ["gpui/image-format-tga"]
-image-format-tiff = ["gpui/image-format-tiff"]
-image-format-webp = ["gpui/image-format-webp"]
-image-rayon = ["gpui/image-rayon"]
+image-format-avif = []
+image-format-bmp = []
+image-format-dds = []
+image-format-exr = []
+image-format-farbfeld = []
+image-format-gif = []
+image-format-hdr = []
+image-format-ico = []
+image-format-jpeg = []
+image-format-png = []
+image-format-pnm = []
+image-format-qoi = []
+image-format-tga = []
+image-format-tiff = []
+image-format-webp = []
+image-rayon = []
 editor-languages = [
     "editor",
     "tree-sitter-rust", "tree-sitter-javascript", "tree-sitter-typescript",

@@ -40,7 +40,7 @@ fn setup(
 }
 
 fn draw(cx: &mut VisualTestContext) {
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 }
 
 #[gpui::test]
@@ -109,7 +109,8 @@ fn ordinary_search_blur_does_not_close(cx: &mut TestAppContext) {
     let closes = Rc::new(Cell::new(0));
     let (host, cx) = setup(cx, vec![Command::new("a", "Alpha")], closes.clone());
     cx.update(|window, cx| {
-        window.focus(&host.read(cx).other_focus);
+        let other_focus = host.read(cx).other_focus.clone();
+        window.focus(&other_focus, cx);
     });
     cx.run_until_parked();
     draw(cx);

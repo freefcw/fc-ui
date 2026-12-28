@@ -557,7 +557,7 @@ impl Render for LineChartDemo {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         fc_ui::init(cx);
         install_theme(cx, Theme::dark());
 
@@ -574,7 +574,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| LineChartDemo),
         )
-        .unwrap();
+        .detach();
 
         cx.activate(true);
     });

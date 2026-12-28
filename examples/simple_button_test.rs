@@ -1,7 +1,7 @@
 use fc_ui::prelude::*;
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         cx.open_window(
             WindowOptions {
                 titlebar: Some(TitlebarOptions {
@@ -22,7 +22,7 @@ fn main() {
             },
             |window, cx| cx.new(|cx| SimpleButtonApp::new(window, cx)),
         )
-        .unwrap();
+        .detach();
     });
 }
 

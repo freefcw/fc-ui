@@ -435,7 +435,7 @@ impl RenderOnce for ResizablePanel {
         let mut panel_div = div()
             .id(("resizable-panel", self.index))
             .flex()
-            .flex_grow()
+            .flex_grow_1()
             .size_full()
             .relative();
 
@@ -447,7 +447,7 @@ impl RenderOnce for ResizablePanel {
             this.min_w(size_range.start).max_w(size_range.end)
         });
 
-        panel_div = panel_div.when(!has_custom_size, |this| this.flex_shrink());
+        panel_div = panel_div.when(!has_custom_size, |this| this.flex_shrink_1());
 
         if let Some(initial_size) = self.initial_size {
             let should_use_flex_none = panel_state
@@ -556,14 +556,6 @@ impl ResizeHandleState {
 
     fn is_active(&self) -> bool {
         self.active.get()
-    }
-}
-
-impl<T: 'static, E: 'static + Render> IntoElement for ResizeHandle<T, E> {
-    type Element = ResizeHandle<T, E>;
-
-    fn into_element(self) -> Self::Element {
-        self
     }
 }
 
@@ -700,14 +692,6 @@ impl<T: 'static, E: 'static + Render> Element for ResizeHandle<T, E> {
 struct ResizePanelGroupElement {
     state: Entity<ResizableState>,
     axis: Axis,
-}
-
-impl IntoElement for ResizePanelGroupElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
 }
 
 impl Element for ResizePanelGroupElement {

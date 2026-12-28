@@ -339,9 +339,6 @@ impl RenderOnce for CropArea {
                             border_widths: Edges::all(border_w),
                             border_color: data.border_color,
                             border_style: BorderStyle::default(),
-                            continuous_corners: false,
-                            transform: Default::default(),
-                            blend_mode: Default::default(),
                         });
 
                         let handle_sz = px(8.0);
@@ -364,9 +361,6 @@ impl RenderOnce for CropArea {
                                 border_widths: Edges::all(px(1.5)),
                                 border_color: data.border_color,
                                 border_style: BorderStyle::default(),
-                                continuous_corners: false,
-                                transform: Default::default(),
-                                blend_mode: Default::default(),
                             });
                         }
                     },

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Migrated from the `fc-gpui` fork to official crates.io `gpui` 0.3 (with
+  `gpui_platform` 0.3 for examples and headless visual tests). Existing
+  `accessibility`, `image-format-*`, `image-default-formats`, and `image-rayon`
+  feature flags are preserved as backwards-compatible no-ops.
+- Updated `fc-ui` internals, examples, and tests for official GPUI 0.3 APIs
+  (`Anchor`, `gpui_platform::application()`, `App::open_window(...).detach()`,
+  `Window::focus(&handle, cx)`, `ScrollHandle::max_offset()` returning `Point`,
+  `on_scroll`, and `HeadlessAppContext`).
+- Replaced fork-only `Animation::with_delay` usage with a local
+  `delayed_animation` helper in `fc_ui::animations`.
+
+### Removed
+
+- Removed fork-only `gpui_ext` re-exports (`BlendMode`, `conic_gradient`,
+  `multi_stop_linear_gradient`, `radial_gradient`) and the
+  `gpui_extensions_showcase` example.
+
 ## [0.10.0] - 2026-12-11
 
 ### Added

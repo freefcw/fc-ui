@@ -2,7 +2,6 @@
 
 use crate::capabilities::foundation::theme::use_theme;
 use gpui::{prelude::FluentBuilder as _, *};
-use smallvec::smallvec;
 
 pub struct TiltCardState {
     mouse_position: Option<Point<f32>>,
@@ -118,7 +117,7 @@ impl RenderOnce for TiltCard {
             .bg(theme.tokens.card)
             .border_1()
             .border_color(theme.tokens.border)
-            .shadow(smallvec![shadow])
+            .shadow(vec![shadow])
             .children(self.children)
             .child(
                 canvas(

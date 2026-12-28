@@ -1,9 +1,9 @@
 // Test if extra fields break scrolling
 
 use gpui::{
-    div, prelude::*, px, rgb, size, AnyElement, App, Application, Bounds, Context, Interactivity,
-    ParentElement, ScrollHandle, Stateful, StatefulInteractiveElement, StyleRefinement, Styled,
-    Window, WindowBounds, WindowOptions,
+    div, prelude::*, px, rgb, size, AnyElement, App, Bounds, Context, Interactivity, ParentElement,
+    ScrollHandle, Stateful, StatefulInteractiveElement, StyleRefinement, Styled, Window,
+    WindowBounds, WindowOptions,
 };
 
 // Test 1: Single field (SHOULD WORK)
@@ -146,7 +146,7 @@ impl Render for TestExtraFields {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(600.), px(600.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -155,7 +155,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| TestExtraFields {}),
         )
-        .unwrap();
+        .detach();
         cx.activate(true);
     });
 }

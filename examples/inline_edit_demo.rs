@@ -351,7 +351,7 @@ impl Render for InlineEditDemo {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         fc_ui::init(cx);
         init_inline_edit(cx);
         install_theme(cx, Theme::dark());
@@ -369,7 +369,7 @@ fn main() {
             },
             |_, cx| cx.new(InlineEditDemo::new),
         )
-        .unwrap();
+        .detach();
 
         cx.activate(true);
     });

@@ -518,7 +518,7 @@ impl Render for OverlaysDemo {
 }
 
 fn main() {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         // Install dark theme
         fc_ui::theme::install_theme(cx, fc_ui::theme::Theme::dark());
 
@@ -547,6 +547,6 @@ fn main() {
             },
             |_window, cx| cx.new(OverlaysDemo::new),
         )
-        .unwrap();
+        .detach();
     });
 }

@@ -12,7 +12,7 @@ use gpui::{
 };
 
 fn draw(cx: &mut VisualTestContext) {
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 }
 
 fn wheel(cx: &mut VisualTestContext, horizontal: bool, delta: f32) {

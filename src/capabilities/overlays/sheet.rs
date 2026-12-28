@@ -139,7 +139,7 @@ impl Sheet {
         self
     }
 
-    fn restore_previous_focus(&mut self, window: &mut Window, cx: &App) {
+    fn restore_previous_focus(&mut self, window: &mut Window, cx: &mut App) {
         self.focus_guard.restore_focus(window, cx);
     }
 
@@ -213,7 +213,7 @@ impl Render for Sheet {
                     .flex_col()
                     .bg(theme.tokens.background)
                     .border_color(theme.tokens.border)
-                    .shadow(smallvec::smallvec![BoxShadow {
+                    .shadow(vec![BoxShadow {
                         color: hsla(0.0, 0.0, 0.0, 0.2),
                         offset: point(px(0.0), px(0.0)),
                         blur_radius: px(16.0),

@@ -891,6 +891,7 @@ impl FileUpload {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::{cell::RefCell, rc::Rc};
 
     struct EmptyTestView;

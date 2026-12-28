@@ -959,7 +959,7 @@ impl RenderOnce for MentionInput {
                         theme.tokens.input
                     })
                     .rounded(theme.tokens.radius_md)
-                    .shadow(smallvec::smallvec![theme.tokens.shadow_xs.clone()])
+                    .shadow(vec![theme.tokens.shadow_xs.clone()])
                     .when(!self.disabled, |this| {
                         this.hover(|style| style.border_color(theme.tokens.ring))
                     })
@@ -1107,14 +1107,6 @@ struct MentionPrepaintState {
     line: Option<gpui::ShapedLine>,
     cursor: Option<PaintQuad>,
     selection: Option<PaintQuad>,
-}
-
-impl IntoElement for MentionTextElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
 }
 
 impl gpui::Element for MentionTextElement {
@@ -1296,7 +1288,14 @@ impl gpui::Element for MentionTextElement {
         };
 
         if line
-            .paint(bounds.origin, window.line_height(), window, cx)
+            .paint(
+                bounds.origin,
+                window.line_height(),
+                gpui::TextAlign::Left,
+                None,
+                window,
+                cx,
+            )
             .is_err()
         {
             return;
@@ -1353,6 +1352,7 @@ pub fn init_mention_input(cx: &mut App) {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::{cell::Cell, rc::Rc};
 
     struct MentionRenderTestView {

@@ -269,7 +269,7 @@ impl RenderOnce for BottomSheet {
                         .border_color(theme.tokens.border)
                         .rounded_tl(theme.tokens.radius_xl)
                         .rounded_tr(theme.tokens.radius_xl)
-                        .shadow(smallvec::smallvec![BoxShadow {
+                        .shadow(vec![BoxShadow {
                             color: hsla(0.0, 0.0, 0.0, 0.3),
                             offset: point(px(0.0), px(-4.0)),
                             blur_radius: px(24.0),

@@ -3,7 +3,7 @@ use gpui::*;
 use std::collections::HashSet;
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         // Initialize fc-ui
         fc_ui::init(cx);
 
@@ -22,7 +22,7 @@ fn main() {
             },
             |window, cx| cx.new(|cx| AccordionDemo::new(window, cx)),
         )
-        .unwrap();
+        .detach();
     });
 }
 

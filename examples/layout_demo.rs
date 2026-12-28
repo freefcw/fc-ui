@@ -1,7 +1,7 @@
 use fc_ui::prelude::*;
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         cx.open_window(
             WindowOptions {
                 titlebar: Some(gpui::TitlebarOptions {
@@ -17,7 +17,7 @@ fn main() {
             },
             |window, cx| cx.new(|cx| LayoutDemo::new(window, cx)),
         )
-        .unwrap();
+        .detach();
     });
 }
 
@@ -250,7 +250,7 @@ impl Render for LayoutDemo {
                                                 )
                                                 .child(
                                                     VStack::new()
-                                                        .flex_grow()
+                                                        .flex_grow_1()
                                                         .p(px(16.0))
                                                         .bg(theme.tokens.card)
                                                         .border_1()

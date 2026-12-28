@@ -141,11 +141,11 @@ fn persistent_toolbar_and_menubar_actions_track_live_focus_and_dispatch(cx: &mut
     // Frame 0 populates GPUI's dispatch tree and schedules a next-frame refresh;
     // pumping next-frame + drawing frame 1 activates live availability on the
     // persistent Toolbar / MenuBar without panicking on frame 0.
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
     cx.update(|window, app| {
         window.simulate_next_frame(app);
     });
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     let toolbar = debug_bounds(cx, "action-toolbar");
     let button_x = |index: usize| toolbar.left() + px(8.0 + 18.0 + index as f32 * 40.0);
@@ -162,8 +162,8 @@ fn persistent_toolbar_and_menubar_actions_track_live_focus_and_dispatch(cx: &mut
 
     // Focus the editor pane: the SAME persistent toolbar button becomes live.
     let editor_focus = view.read_with(cx, |view, _| view.editor_focus.clone());
-    cx.update(|window, _| window.focus(&editor_focus));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, cx| window.focus(&editor_focus, cx));
+    cx.update(|window, app| window.draw(app).clear(app));
 
     cx.simulate_click(point(button_x(1), toolbar.center().y), Modifiers::default());
     cx.run_until_parked();
@@ -177,7 +177,7 @@ fn persistent_toolbar_and_menubar_actions_track_live_focus_and_dispatch(cx: &mut
         MouseButton::Left,
         Modifiers::default(),
     );
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
     cx.simulate_mouse_down(
         point(menubar.left() + px(40.0), menubar.bottom() + px(20.0)),
         MouseButton::Left,
@@ -189,8 +189,8 @@ fn persistent_toolbar_and_menubar_actions_track_live_focus_and_dispatch(cx: &mut
     // Move focus to the sidebar pane (no FocusedAction handler): the SAME
     // persistent toolbar button automatically disables again.
     let sidebar_focus = view.read_with(cx, |view, _| view.sidebar_focus.clone());
-    cx.update(|window, _| window.focus(&sidebar_focus));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, cx| window.focus(&sidebar_focus, cx));
+    cx.update(|window, app| window.draw(app).clear(app));
 
     cx.simulate_click(point(button_x(1), toolbar.center().y), Modifiers::default());
     cx.run_until_parked();

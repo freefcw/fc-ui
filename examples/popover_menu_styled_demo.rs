@@ -33,7 +33,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -56,7 +56,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| PopoverMenuStyledDemoView::new()),
             )
-            .unwrap();
+            .detach();
         });
 }
 
@@ -457,7 +457,7 @@ impl Render for PopoverMenuStyledDemoView {
 
                 this.child(
                     PopoverMenu::new(point(px(150.0), px(550.0)), items)
-                        .shadow(smallvec::smallvec![
+                        .shadow(vec![
                             BoxShadow {
                                 offset: point(px(0.0), px(8.0)),
                                 blur_radius: px(24.0),

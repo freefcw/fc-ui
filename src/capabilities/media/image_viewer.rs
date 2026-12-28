@@ -254,7 +254,7 @@ impl Render for ImageViewer {
         let state_entity = self.state.clone();
 
         if !self.has_focused {
-            window.focus(&self.focus_handle);
+            window.focus(&self.focus_handle, cx);
             self.has_focused = true;
         }
 

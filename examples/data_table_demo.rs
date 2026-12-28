@@ -1,7 +1,7 @@
 use fc_ui::prelude::*;
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         // Initialize fc-ui (registers input key bindings)
         fc_ui::init(cx);
 
@@ -20,7 +20,7 @@ fn main() {
             },
             |window, cx| cx.new(|cx| DataTableDemoApp::new(window, cx)),
         )
-        .unwrap();
+        .detach();
     });
 }
 

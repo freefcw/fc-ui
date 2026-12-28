@@ -80,7 +80,7 @@ impl Render for OTPInputDemoApp {
 }
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         fc_ui::init(cx);
         install_theme(cx, Theme::dark());
 
@@ -92,6 +92,6 @@ fn main() {
             },
             |_, cx| cx.new(OTPInputDemoApp::new),
         )
-        .unwrap();
+        .detach();
     });
 }

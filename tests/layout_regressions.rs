@@ -15,7 +15,7 @@ fn draw_view<V: Render + 'static>(
 ) -> &mut VisualTestContext {
     let (_, cx) = cx.add_window_view(|_, _| view);
     cx.simulate_resize(viewport);
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
     cx
 }
 
@@ -168,7 +168,7 @@ fn scroll_container_reports_content_extent_without_phantom_range(cx: &mut TestAp
     let content = bounds(cx, "scroll-content-regression");
     assert_eq!(content.size.height, px(300.0));
     assert_eq!(handle.offset().y, px(0.0));
-    assert_eq!(handle.max_offset().height, px(200.0));
+    assert_eq!(handle.max_offset().y, px(200.0));
 }
 
 struct DialogLayoutView {
@@ -201,7 +201,7 @@ fn dialog_content_stays_inside_the_viewport_after_layout(cx: &mut TestAppContext
         }),
     });
 
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 
     let viewport = cx.update(|window, _| window.viewport_size());
     let content = bounds(cx, "dialog-content");
@@ -242,7 +242,7 @@ fn data_table_keeps_header_body_and_viewport_geometry_aligned(cx: &mut TestAppCo
         DataTableLayoutView { table }
     });
 
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 
     let root = bounds(cx, "data-table-root");
     let content = bounds(cx, "data-table-content");

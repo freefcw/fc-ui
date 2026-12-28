@@ -680,7 +680,7 @@ impl<T: 'static> RenderOnce for DataGrid<T> {
                                         s.focus_handle.clone()
                                     });
                                     if let Some(handle) = fh {
-                                        window.focus(&handle);
+                                        window.focus(&handle, cx);
                                     }
                                 },
                             );

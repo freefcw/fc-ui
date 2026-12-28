@@ -97,7 +97,7 @@ impl Render for PopoverContent {
 
 pub struct Popover {
     id: ElementId,
-    anchor: Corner,
+    anchor: Anchor,
     trigger: Option<Box<dyn FnOnce(bool, &Window, &App) -> AnyElement + 'static>>,
     content: Option<Rc<dyn Fn(&mut Window, &mut App) -> Entity<PopoverContent> + 'static>>,
     mouse_button: MouseButton,
@@ -108,7 +108,7 @@ impl Popover {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            anchor: Corner::TopLeft,
+            anchor: Anchor::TopLeft,
             trigger: None,
             content: None,
             mouse_button: MouseButton::Left,
@@ -116,7 +116,7 @@ impl Popover {
         }
     }
 
-    pub fn anchor(mut self, anchor: Corner) -> Self {
+    pub fn anchor(mut self, anchor: Anchor) -> Self {
         self.anchor = anchor;
         self
     }
@@ -158,19 +158,29 @@ impl Popover {
             .into_any_element()
     }
 
-    fn target_corner(&self) -> Corner {
+    fn target_corner(&self) -> Anchor {
         match self.anchor {
-            Corner::TopLeft => Corner::BottomLeft,
-            Corner::TopRight => Corner::BottomRight,
-            Corner::BottomLeft => Corner::TopLeft,
-            Corner::BottomRight => Corner::TopRight,
+            Anchor::TopLeft => Anchor::BottomLeft,
+            Anchor::TopCenter => Anchor::BottomCenter,
+            Anchor::TopRight => Anchor::BottomRight,
+            Anchor::BottomLeft => Anchor::TopLeft,
+            Anchor::BottomCenter => Anchor::TopCenter,
+            Anchor::BottomRight => Anchor::TopRight,
+            Anchor::LeftCenter => Anchor::RightCenter,
+            Anchor::RightCenter => Anchor::LeftCenter,
         }
     }
 
     fn attachment_offset(&self) -> Point<Pixels> {
         match self.anchor {
-            Corner::TopLeft | Corner::TopRight => point(px(0.0), POPOVER_MARGIN),
-            Corner::BottomLeft | Corner::BottomRight => point(px(0.0), -POPOVER_MARGIN),
+            Anchor::TopLeft | Anchor::TopCenter | Anchor::TopRight => {
+                point(px(0.0), POPOVER_MARGIN)
+            }
+            Anchor::BottomLeft | Anchor::BottomCenter | Anchor::BottomRight => {
+                point(px(0.0), -POPOVER_MARGIN)
+            }
+            Anchor::LeftCenter => point(POPOVER_MARGIN, px(0.0)),
+            Anchor::RightCenter => point(-POPOVER_MARGIN, px(0.0)),
         }
     }
 
@@ -189,14 +199,6 @@ impl Popover {
                 (result, Some(element_state))
             },
         )
-    }
-}
-
-impl IntoElement for Popover {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
     }
 }
 
@@ -397,7 +399,7 @@ impl Element for Popover {
                                     if let Some(previous_focus_handle) =
                                         previous_focus_handle.as_ref()
                                     {
-                                        window.focus(previous_focus_handle);
+                                        window.focus(previous_focus_handle, cx);
                                     }
                                 }
                                 *old_content_view1.borrow_mut() = None;
@@ -406,7 +408,7 @@ impl Element for Popover {
                             },
                         );
 
-                        window.focus(&new_content_view.focus_handle(cx));
+                        window.focus(&new_content_view.focus_handle(cx), cx);
                         *old_content_view.borrow_mut() = Some(new_content_view);
                         *dismiss_subscription.borrow_mut() = Some(subscription);
                         window.refresh();
@@ -485,7 +487,7 @@ mod tests {
     }
 
     fn draw(cx: &mut VisualTestContext) {
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
     }
 
     fn click(selector: &'static str, cx: &mut VisualTestContext) {

@@ -34,7 +34,7 @@ fn setup(cx: &mut TestAppContext) -> (Entity<DialogHost>, &mut VisualTestContext
 }
 
 fn draw(cx: &mut VisualTestContext) {
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 }
 
 fn finish_dismissal(cx: &mut VisualTestContext) {
@@ -49,7 +49,7 @@ fn escape_completes_dismissal_once_and_restores_focus(cx: &mut TestAppContext) {
     let close_count = Rc::new(Cell::new(0));
     let count = close_count.clone();
     let anchor = cx.update(|_, cx| host.read(cx).anchor.clone());
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
     host.update(cx, |host, cx| {
         host.dialog = Some(cx.new(|cx| {
@@ -83,7 +83,7 @@ fn unmounted_dismissing_dialog_cancels_its_callback_and_preserves_new_focus(
         let host = host.read(cx);
         (host.anchor.clone(), host.next_focus.clone())
     });
-    cx.update(|window, _| window.focus(&anchor));
+    cx.update(|window, cx| window.focus(&anchor, cx));
     draw(cx);
     host.update(cx, |host, cx| {
         host.dialog = Some(cx.new(|cx| {
@@ -101,7 +101,7 @@ fn unmounted_dismissing_dialog_cancels_its_callback_and_preserves_new_focus(
         host.dialog = None;
         cx.notify();
     });
-    cx.update(|window, _| window.focus(&next_focus));
+    cx.update(|window, cx| window.focus(&next_focus, cx));
     draw(cx);
     finish_dismissal(cx);
 

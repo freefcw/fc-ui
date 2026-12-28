@@ -161,7 +161,7 @@ impl RenderOnce for ExpandableCard {
             .border_1()
             .border_color(theme.tokens.border)
             .rounded(theme.tokens.radius_lg)
-            .shadow(smallvec::smallvec![shadow])
+            .shadow(vec![shadow])
             .overflow_hidden()
             .cursor_pointer()
             .on_mouse_down(MouseButton::Left, move |_, _, cx| {

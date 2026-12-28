@@ -30,7 +30,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -53,7 +53,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| CardStyledDemoView),
             )
-            .unwrap();
+            .detach();
         });
 }
 
@@ -255,7 +255,7 @@ impl Render for CardStyledDemoView {
                                         Card::new()
                                             .header(div().text_base().font_weight(FontWeight::SEMIBOLD).child("Elevated"))
                                             .content(div().child("This card appears elevated with a larger shadow effect."))
-                                            .shadow(smallvec::smallvec![
+                                            .shadow(vec![
                                                 BoxShadow {
                                                     offset: point(px(0.0), px(4.0)),
                                                     blur_radius: px(12.0),

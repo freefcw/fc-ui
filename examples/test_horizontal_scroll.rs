@@ -2,8 +2,7 @@
 
 use fc_ui::layout::ScrollContainer;
 use gpui::{
-    div, prelude::*, px, rgb, size, App, Application, Bounds, Context, Window, WindowBounds,
-    WindowOptions,
+    div, prelude::*, px, rgb, size, App, Bounds, Context, Window, WindowBounds, WindowOptions,
 };
 
 struct TestHorizontalScroll {}
@@ -132,7 +131,7 @@ impl Render for TestHorizontalScroll {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(800.), px(500.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -141,7 +140,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| TestHorizontalScroll {}),
         )
-        .unwrap();
+        .detach();
         cx.activate(true);
     });
 }
