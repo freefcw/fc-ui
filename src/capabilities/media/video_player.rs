@@ -1144,7 +1144,7 @@ impl VideoPlayer {
                         .rounded(theme.tokens.radius_md)
                         .border_1()
                         .border_color(theme.tokens.border)
-                        .shadow(smallvec::smallvec![theme.tokens.shadow_lg])
+                        .shadow(vec![theme.tokens.shadow_lg])
                         .py(px(4.0))
                         .children(VideoPlaybackSpeed::all().iter().map(|speed| {
                             let state_item = state_items.clone();

@@ -525,6 +525,7 @@ impl RenderOnce for Countdown {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::cell::Cell;
     use std::rc::Rc;
 

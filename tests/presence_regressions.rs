@@ -10,7 +10,7 @@ use gpui::{
 };
 
 fn draw(cx: &mut VisualTestContext) {
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 }
 
 struct PresenceHost {
@@ -69,7 +69,7 @@ fn presence_exit_deadline_survives_a_delayed_first_task_poll(cx: &mut TestAppCon
 
     // Unlike advance_clock, this moves fake time without draining ready tasks.
     // The spawned exit task therefore first runs 400ms after visibility changed.
-    assert!(cx.dispatcher.advance_clock_to_next_delayed());
+    assert!(cx.dispatcher.advance_clock_to_next_timer());
     cx.run_until_parked();
     assert!(state.read_with(cx, |state, _| state.is_animating_out()));
     cx.executor().advance_clock(Duration::from_millis(650));

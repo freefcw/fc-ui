@@ -340,6 +340,7 @@ impl RenderOnce for TagInput {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     #[gpui::test]
     fn backspace_removes_pending_unicode_graphemes() {

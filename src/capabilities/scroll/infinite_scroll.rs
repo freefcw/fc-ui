@@ -173,7 +173,7 @@ impl RenderOnce for InfiniteScroll {
         if let Some(callback) = self.on_load_more {
             let state_c = self.state.clone();
             let threshold = self.threshold;
-            container = container.on_scroll_wheel(move |_event, window, cx| {
+            container = container.on_scroll(move |_event, window, cx| {
                 let (should_load, page) = {
                     let s = state_c.read(cx);
                     if s.loading_state != LoadingState::Idle || !s.has_more() {
@@ -181,7 +181,7 @@ impl RenderOnce for InfiniteScroll {
                     }
                     let handle = &s.scroll_handle;
                     let offset_y = (-handle.offset().y).max(px(0.0));
-                    let max_y = handle.max_offset().height;
+                    let max_y = handle.max_offset().y;
                     if max_y > px(0.0) && offset_y >= max_y * threshold {
                         (true, s.page)
                     } else {

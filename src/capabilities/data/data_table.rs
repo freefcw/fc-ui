@@ -1684,9 +1684,7 @@ impl<T: Clone + 'static> Render for DataTable<T> {
                                                     this.edit_old_value =
                                                         cell_value_for_closure.clone();
                                                     if let Some(ref input) = this.edit_input {
-                                                        window.focus(
-                                                            &input.read(cx).focus_handle(cx),
-                                                        );
+                                                        window.focus(&input.read(cx).focus_handle(cx), cx);
                                                     }
                                                     cx.notify();
                                                 },
@@ -1806,7 +1804,7 @@ impl<T: Clone + 'static> Render for DataTable<T> {
             .id("data-table-body-container")
             .debug_selector(|| "data-table-body-container".to_string())
             .h(px(viewport_height))
-            .on_scroll_wheel(cx.listener(|_view, _event: &ScrollEvent, _window, cx| {
+            .on_scroll(cx.listener(|_view, _event: &ScrollEvent, _window, cx| {
                 cx.stop_propagation();
                 cx.notify();
             }))
@@ -1902,7 +1900,7 @@ impl<T: Clone + 'static> DataTable<T> {
             anchored()
                 .position(position)
                 .snap_to_window_with_margin(px(8.))
-                .anchor(Corner::TopLeft)
+                .anchor(Anchor::TopLeft)
                 .child(
                     div()
                         .occlude()
@@ -1964,6 +1962,7 @@ impl<T: Clone + 'static> DataTable<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
 

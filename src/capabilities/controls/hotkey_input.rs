@@ -369,11 +369,9 @@ impl RenderOnce for HotkeyInput {
                     .text_size(text_size)
                     .when(self.disabled, |d| d.opacity(0.5).cursor_not_allowed())
                     .when(!self.disabled, |d| d.cursor_pointer())
-                    .when(is_focused && !recording, |d| {
-                        d.shadow(smallvec::smallvec![focus_ring])
-                    })
+                    .when(is_focused && !recording, |d| d.shadow(vec![focus_ring]))
                     .when(recording, |d| {
-                        d.shadow(smallvec::smallvec![recording_ring])
+                        d.shadow(vec![recording_ring])
                             .border_color(theme.tokens.primary)
                     })
                     .when(!self.disabled, |d| {
@@ -416,6 +414,7 @@ impl RenderOnce for HotkeyInput {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
 
     #[gpui::test]
     fn builders_configure_size_clear_and_recording_text() {

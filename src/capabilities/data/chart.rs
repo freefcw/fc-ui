@@ -807,8 +807,14 @@ impl RenderOnce for Chart {
 
                                         let text_origin =
                                             point(tooltip_x + padding_h, tooltip_y + padding_v);
-                                        let _ =
-                                            shaped_line.paint(text_origin, font_size, window, cx);
+                                        let _ = shaped_line.paint(
+                                            text_origin,
+                                            font_size,
+                                            gpui::TextAlign::Left,
+                                            None,
+                                            window,
+                                            cx,
+                                        );
                                     }
                                 }
                             },

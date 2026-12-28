@@ -258,7 +258,7 @@ pub(crate) fn slider_thumb(
         .border_2()
         .border_color(theme.tokens.background)
         .when(!disabled, |this| {
-            this.shadow(smallvec::smallvec![theme.tokens.shadow_sm.clone()])
+            this.shadow(vec![theme.tokens.shadow_sm.clone()])
                 .cursor(CursorStyle::PointingHand)
         })
         .when(!disabled, |this| {
@@ -289,7 +289,7 @@ pub(crate) fn focus_shell(
             this.track_focus(&handle)
         })
         .when(paint.is_focused && !disabled, |this| {
-            this.shadow(smallvec::smallvec![spec.focus_ring.clone()])
+            this.shadow(vec![spec.focus_ring.clone()])
         })
         .rounded(paint.theme.tokens.radius_md)
         .when(!disabled, |this| this.on_key_down(on_key_down))
@@ -696,6 +696,7 @@ impl RenderOnce for Slider {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     #[gpui::test]
     fn set_min_above_current_max_preserves_ordering() {

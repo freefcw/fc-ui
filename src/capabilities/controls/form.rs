@@ -246,6 +246,7 @@ mod tests {
     use super::*;
     use crate::capabilities::controls::{input::Input, textarea::Textarea};
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::cell::Cell;
     use std::rc::Rc;
 
@@ -300,11 +301,9 @@ mod tests {
             enters: enters_for_view,
         });
         window.draw();
-        window.update(|_, window, cx| input.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| input.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
-        let handle: AnyWindowHandle = window.handle().into();
-        app.raw_context_mut().simulate_keystrokes(handle, "enter");
-        app.flush();
+        window.simulate_keystroke("enter");
 
         assert_eq!(submits.get(), 1);
         assert_eq!(enters.get(), 1);
@@ -432,11 +431,9 @@ mod tests {
         });
 
         window.draw();
-        window.update(|_, window, cx| textarea.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| textarea.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
-        let handle: AnyWindowHandle = window.handle().into();
-        app.raw_context_mut().simulate_keystrokes(handle, "enter");
-        app.flush();
+        window.simulate_keystroke("enter");
 
         app.update(|cx| assert_eq!(textarea.read(cx).content(), "\n"));
         assert_eq!(enters.get(), 1);

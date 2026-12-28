@@ -103,10 +103,10 @@ pub(crate) fn anchored_dropdown(
 
     let mut overlay = anchored()
         .snap_to_window_with_margin(Edges::all(DROPDOWN_MARGIN))
-        .anchor(Corner::TopLeft)
+        .anchor(Anchor::TopLeft)
         .offset(point(px(0.0), DROPDOWN_MARGIN));
     if has_measured_bounds {
-        overlay = overlay.attach(trigger_bounds, Corner::BottomLeft);
+        overlay = overlay.attach(trigger_bounds, Anchor::BottomLeft);
     }
 
     deferred(

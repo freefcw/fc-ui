@@ -1,4 +1,4 @@
-use crate::capabilities::motion::animations::easings;
+use crate::capabilities::motion::animations::{delayed_animation, easings};
 use gpui::{prelude::FluentBuilder as _, *};
 use std::time::Duration;
 
@@ -67,9 +67,7 @@ impl RenderOnce for TextHighlight {
             .bg(highlight_color)
             .with_animation(
                 anim_id,
-                Animation::new(self.duration)
-                    .with_easing(easings::ease_out_cubic)
-                    .with_delay(self.delay),
+                delayed_animation(self.delay, self.duration, easings::ease_out_cubic),
                 move |el, t| el.w(relative(t)),
             );
 

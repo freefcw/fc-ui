@@ -226,7 +226,7 @@ impl RenderOnce for DrawerNavigation {
                         .border_color(theme.tokens.border)
                         .when(side == DrawerSide::Left, |this| this.border_r_1())
                         .when(side == DrawerSide::Right, |this| this.border_l_1())
-                        .shadow(smallvec::smallvec![BoxShadow {
+                        .shadow(vec![BoxShadow {
                             color: hsla(0.0, 0.0, 0.0, 0.15),
                             offset: point(
                                 if side == DrawerSide::Left {
@@ -234,7 +234,7 @@ impl RenderOnce for DrawerNavigation {
                                 } else {
                                     px(-4.0)
                                 },
-                                px(0.0)
+                                px(0.0),
                             ),
                             blur_radius: px(16.0),
                             spread_radius: px(0.0),

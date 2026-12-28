@@ -106,26 +106,22 @@ impl SimpleHttpClient {
 
     fn failed_request(
         error: HttpInitError,
-    ) -> BoxFuture<'static, gpui::http_client::Result<Response<AsyncBody>>> {
+    ) -> BoxFuture<'static, anyhow::Result<Response<AsyncBody>>> {
         async move { Err(error.into()) }.boxed()
     }
 }
 
 #[cfg(feature = "http")]
-async fn read_request_body(mut body: AsyncBody) -> gpui::http_client::Result<Vec<u8>> {
+async fn read_request_body(mut body: AsyncBody) -> anyhow::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     body.read_to_end(&mut bytes)
         .await
-        .map_err(|e| gpui::http_client::anyhow!("Failed to read request body: {}", e))?;
+        .map_err(|e| anyhow::anyhow!("Failed to read request body: {}", e))?;
     Ok(bytes)
 }
 
 #[cfg(feature = "http")]
 impl HttpClient for SimpleHttpClient {
-    fn type_name(&self) -> &'static str {
-        "SimpleHttpClient"
-    }
-
     fn user_agent(&self) -> Option<&gpui::http_client::http::HeaderValue> {
         Some(&self.user_agent)
     }
@@ -137,7 +133,7 @@ impl HttpClient for SimpleHttpClient {
     fn send(
         &self,
         req: Request<AsyncBody>,
-    ) -> BoxFuture<'static, gpui::http_client::Result<Response<AsyncBody>>> {
+    ) -> BoxFuture<'static, anyhow::Result<Response<AsyncBody>>> {
         let (parts, body) = req.into_parts();
         let redirect_policy = parts
             .extensions
@@ -169,7 +165,7 @@ impl HttpClient for SimpleHttpClient {
             let operation = async move {
                 let body_bytes = read_request_body(body).await?;
                 let method = reqwest::Method::from_bytes(parts.method.as_str().as_bytes())
-                    .map_err(|e| gpui::http_client::anyhow!("Unsupported HTTP method: {}", e))?;
+                    .map_err(|e| anyhow::anyhow!("Unsupported HTTP method: {}", e))?;
                 let uri_str = parts.uri.to_string();
                 let headers: Vec<_> = parts
                     .headers
@@ -203,18 +199,17 @@ impl HttpClient for SimpleHttpClient {
 
                     let response = request_builder
                         .send()
-                        .map_err(|e| gpui::http_client::anyhow!("HTTP request failed: {}", e))?;
+                        .map_err(|e| anyhow::anyhow!("HTTP request failed: {}", e))?;
 
                     let status = response.status();
                     let headers = response.headers().clone();
-                    let bytes = response.bytes().map_err(|e| {
-                        gpui::http_client::anyhow!("Failed to read response body: {}", e)
-                    })?;
+                    let bytes = response
+                        .bytes()
+                        .map_err(|e| anyhow::anyhow!("Failed to read response body: {}", e))?;
 
                     let mut builder = gpui::http_client::http::Response::builder().status(
-                        gpui::http_client::http::StatusCode::from_u16(status.as_u16()).map_err(
-                            |e| gpui::http_client::anyhow!("Invalid status code: {}", e),
-                        )?,
+                        gpui::http_client::http::StatusCode::from_u16(status.as_u16())
+                            .map_err(|e| anyhow::anyhow!("Invalid status code: {}", e))?,
                     );
 
                     for (key, value) in headers.iter() {
@@ -222,9 +217,9 @@ impl HttpClient for SimpleHttpClient {
                     }
 
                     let async_body = AsyncBody::from_bytes(bytes);
-                    let response = builder.body(async_body).map_err(|e| {
-                        gpui::http_client::anyhow!("Failed to build response: {}", e)
-                    })?;
+                    let response = builder
+                        .body(async_body)
+                        .map_err(|e| anyhow::anyhow!("Failed to build response: {}", e))?;
 
                     Ok(response)
                 })

@@ -247,7 +247,6 @@ fn step_button(
         .debug_selector(move || selector.to_string())
         .role(Role::Button)
         .aria_label(aria_label)
-        .aria_disabled(!enabled)
         .when(enabled, |button| {
             button.track_focus(&focus_handle.tab_index(0).tab_stop(true))
         })
@@ -325,7 +324,7 @@ mod tests {
         window.draw();
         let mut stops = Vec::new();
         window.update(|_, window, cx| loop {
-            window.focus_next();
+            window.focus_next(cx);
             let Some(focused) = window.focused(cx) else {
                 break;
             };
@@ -360,7 +359,7 @@ mod tests {
                 let focus = step_focus_handle("style-probe".into(), window, cx);
                 window.blur(cx);
                 let unfocused = button.interactivity().compute_style(None, None, window, cx);
-                window.focus(&focus);
+                window.focus(&focus, cx);
                 let focused = button.interactivity().compute_style(None, None, window, cx);
                 let mut disabled = step_button(config(false), &theme.tokens, window, cx);
                 let disabled = disabled

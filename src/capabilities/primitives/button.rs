@@ -327,7 +327,6 @@ impl RenderOnce for Button {
         self.base
             .role(Role::Button)
             .aria_label(aria_label)
-            .aria_disabled(self.disabled || is_loading)
             .when(!self.disabled && !is_loading, |this| {
                 this.track_focus(&focus_handle)
             })
@@ -342,9 +341,7 @@ impl RenderOnce for Button {
             .rounded(theme.tokens.radius_md)
             .text_color(fg)
             .bg(bg)
-            .when(has_shadow, |this| {
-                this.shadow(smallvec::smallvec![theme.tokens.shadow_xs])
-            })
+            .when(has_shadow, |this| this.shadow(vec![theme.tokens.shadow_xs]))
             .when(self.variant == ButtonVariant::Outline, |this| {
                 this.border_1().border_color(border)
             })
@@ -365,7 +362,7 @@ impl RenderOnce for Button {
                     .hover(move |style| {
                         let hover_style = style.bg(hover_bg).text_color(hover_fg);
                         if has_shadow {
-                            hover_style.shadow(smallvec::smallvec![shadow_sm])
+                            hover_style.shadow(vec![shadow_sm])
                         } else {
                             hover_style
                         }

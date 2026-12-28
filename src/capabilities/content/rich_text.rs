@@ -147,7 +147,10 @@ fn needs_font_size_segments(segments: &[FontSizeSegment], base_font_size: f32) -
 }
 
 fn segment_element_id(base_id: &ElementId, index: usize) -> ElementId {
-    ElementId::NamedChild(Box::new(base_id.clone()), format!("segment-{index}").into())
+    ElementId::NamedChild(
+        std::sync::Arc::new(base_id.clone()),
+        format!("segment-{index}").into(),
+    )
 }
 
 /// Appends items to `runs` as a `(font_size, inlines)` run, merging with the
@@ -1129,7 +1132,7 @@ mod tests {
         }
 
         let (_view, cx) = cx.add_window_view(|_, _| FallbackIdView);
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         assert!(
             cx.debug_bounds("rich-text-link").is_some(),
             "link should render with the shared debug selector"

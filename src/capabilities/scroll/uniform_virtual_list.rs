@@ -73,7 +73,7 @@ fn scroll_target_for_strategy(
     strategy: ScrollStrategy,
 ) -> Pixels {
     let target = match strategy {
-        ScrollStrategy::Top => item_start,
+        ScrollStrategy::Top | ScrollStrategy::Nearest => item_start,
         ScrollStrategy::Center => item_start + item_extent / 2.0 - viewport_extent / 2.0,
         ScrollStrategy::Bottom => item_start + item_extent - viewport_extent,
     };
@@ -275,7 +275,7 @@ impl VirtualListCore {
         self.map_base(|base| {
             let base = base.track_scroll(&handle);
             if let Some(physics) = physics {
-                base.on_scroll_wheel(move |event, window, _| {
+                base.on_scroll(move |event, window, _| {
                     physics.handle_scroll_event(&handle, direction, event, window);
                 })
             } else {
@@ -333,7 +333,7 @@ impl VirtualListCore {
         )
         .or(match strategy {
             ScrollStrategy::Top => Some(item_start),
-            ScrollStrategy::Center | ScrollStrategy::Bottom => None,
+            ScrollStrategy::Center | ScrollStrategy::Bottom | ScrollStrategy::Nearest => None,
         })
     }
 
@@ -689,13 +689,6 @@ impl UniformVirtualList {
 
 pub struct UniformFrameState {
     items: SmallVec<[AnyElement; 32]>,
-}
-
-impl IntoElement for UniformVirtualList {
-    type Element = Self;
-    fn into_element(self) -> Self::Element {
-        self
-    }
 }
 
 impl Element for UniformVirtualList {
@@ -1168,13 +1161,6 @@ impl<P: ItemExtentProvider + 'static> VariableVirtualList<P> {
 
 pub struct VariableFrameState {
     items: SmallVec<[AnyElement; 32]>,
-}
-
-impl<P: ItemExtentProvider + 'static> IntoElement for VariableVirtualList<P> {
-    type Element = Self;
-    fn into_element(self) -> Self::Element {
-        self
-    }
 }
 
 impl<P: ItemExtentProvider + 'static> Element for VariableVirtualList<P> {

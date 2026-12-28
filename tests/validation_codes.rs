@@ -4,7 +4,8 @@ use fc_ui::components::{
     },
     textarea_state::{TextareaEvent, TextareaState},
 };
-use gpui::{div, AppContext as _, Context, IntoElement, Render, TestApp, Window};
+use gpui::TestApp;
+use gpui::{div, AppContext as _, Context, IntoElement, Render, Window};
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
 struct ValidationCase {

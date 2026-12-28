@@ -28,7 +28,7 @@ impl Render for SortableItemDrag {
                 .border_1()
                 .border_color(theme.tokens.primary)
                 .rounded(theme.tokens.radius_md)
-                .shadow(smallvec::smallvec![BoxShadow {
+                .shadow(vec![BoxShadow {
                     color: hsla(0.0, 0.0, 0.0, 0.2),
                     offset: point(px(0.0), px(4.0)),
                     blur_radius: px(8.0),

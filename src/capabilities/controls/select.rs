@@ -364,7 +364,7 @@ impl<T: Clone + 'static> Select<T> {
         if !self.disabled {
             self.open = !self.open;
             if self.open {
-                window.focus(&self.focus_handle);
+                window.focus(&self.focus_handle, cx);
                 self.highlighted_index = self.selected_index.or(Some(0));
             }
             cx.notify();
@@ -504,7 +504,6 @@ impl<T: Clone + 'static> Render for Select<T> {
             .when_some(selected_label, |this, value| this.aria_value(value))
             .aria_placeholder(placeholder)
             .aria_expanded(open)
-            .aria_disabled(self.disabled)
             .when(!self.disabled, |this| this.track_focus(&focus_handle))
             .relative()
             .flex()
@@ -703,6 +702,7 @@ impl<T: Clone + 'static> EventEmitter<SelectEvent> for Select<T> {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     fn sample_options() -> Vec<SelectOption<&'static str>> {
         vec![

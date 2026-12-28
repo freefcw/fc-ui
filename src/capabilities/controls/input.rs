@@ -704,7 +704,7 @@ impl RenderOnce for Input {
                             .text_size(font_size)
                             .font_family(theme.tokens.font_mono.clone())
                             .text_color(text_color)
-                            .shadow(smallvec::smallvec![shadow_xs])
+                            .shadow(vec![shadow_xs])
                             .when(!disabled, |h| h.cursor(gpui::CursorStyle::IBeam))
                             .when(!disabled, |h| {
                                 h.hover(move |style| {
@@ -718,14 +718,13 @@ impl RenderOnce for Input {
                             .when(is_focused && !disabled, |h| {
                                 if has_error {
                                     h.border_color(destructive_color)
-                                        .shadow(smallvec::smallvec![error_ring.clone()])
+                                        .shadow(vec![error_ring.clone()])
                                 } else {
-                                    h.border_color(ring_color)
-                                        .shadow(smallvec::smallvec![focus_ring])
+                                    h.border_color(ring_color).shadow(vec![focus_ring])
                                 }
                             })
                             .when(has_error && !is_focused, |h| {
-                                h.shadow(smallvec::smallvec![error_ring.clone()])
+                                h.shadow(vec![error_ring.clone()])
                             })
                             .children(self.prefix)
                             .child(div().flex_1().overflow_hidden().child(self.state.clone()))
@@ -826,6 +825,7 @@ impl RenderOnce for Input {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::{
         cell::{Cell, RefCell},
         rc::Rc,
@@ -1493,12 +1493,9 @@ mod tests {
         });
 
         window.draw();
-        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window));
+        window.update(|_, window, cx| state.read(cx).focus_handle(cx).focus(window, cx));
         window.draw();
-        let handle: AnyWindowHandle = window.handle().into();
-        app.raw_context_mut()
-            .simulate_keystrokes(handle, "backspace");
-        app.flush();
+        window.simulate_keystroke("backspace");
 
         app.update(|cx| {
             assert_eq!(state.read(cx).content(), "hell");

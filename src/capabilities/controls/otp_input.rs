@@ -186,7 +186,7 @@ impl OTPState {
     pub fn focus_first(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.focused_index = 0;
         if let Some(handle) = self.focus_handles.first() {
-            window.focus(handle);
+            window.focus(handle, cx);
         }
         cx.notify();
     }
@@ -209,7 +209,7 @@ impl OTPState {
             cx.emit(OTPInputEvent::Complete(self.value()));
         } else if index + 1 < self.digit_count {
             self.focused_index = index + 1;
-            window.focus(&self.focus_handles[index + 1]);
+            window.focus(&self.focus_handles[index + 1], cx);
         }
 
         cx.notify();
@@ -228,7 +228,7 @@ impl OTPState {
     fn move_left(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.focused_index > 0 {
             self.focused_index -= 1;
-            window.focus(&self.focus_handles[self.focused_index]);
+            window.focus(&self.focus_handles[self.focused_index], cx);
             cx.notify();
         }
     }
@@ -236,20 +236,20 @@ impl OTPState {
     fn move_right(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.focused_index + 1 < self.digit_count {
             self.focused_index += 1;
-            window.focus(&self.focus_handles[self.focused_index]);
+            window.focus(&self.focus_handles[self.focused_index], cx);
             cx.notify();
         }
     }
 
     fn move_home(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.focused_index = 0;
-        window.focus(&self.focus_handles[0]);
+        window.focus(&self.focus_handles[0], cx);
         cx.notify();
     }
 
     fn move_end(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.focused_index = self.digit_count - 1;
-        window.focus(&self.focus_handles[self.focused_index]);
+        window.focus(&self.focus_handles[self.focused_index], cx);
         cx.notify();
     }
 
@@ -263,7 +263,7 @@ impl OTPState {
         } else if self.focused_index > 0 {
             self.focused_index -= 1;
             self.clear_digit(self.focused_index, cx);
-            window.focus(&self.focus_handles[self.focused_index]);
+            window.focus(&self.focus_handles[self.focused_index], cx);
         }
     }
 
@@ -557,7 +557,7 @@ impl RenderOnce for OTPInput {
                         theme.tokens.foreground
                     })
                     .when(is_focused && !disabled, |this| {
-                        this.shadow(smallvec::smallvec![theme.tokens.focus_ring_light()])
+                        this.shadow(vec![theme.tokens.focus_ring_light()])
                     })
                     .when(!disabled, |this| {
                         this.cursor(CursorStyle::IBeam)
@@ -566,7 +566,7 @@ impl RenderOnce for OTPInput {
                     .on_mouse_down(MouseButton::Left, {
                         let state = state_clone.clone();
                         move |_, window, cx| {
-                            window.focus(&focus_handle_for_click);
+                            window.focus(&focus_handle_for_click, cx);
                             state.update(cx, |s, cx| {
                                 s.focused_index = i;
                                 cx.notify();
@@ -626,6 +626,7 @@ impl RenderOnce for OTPInput {
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::{cell::Cell, rc::Rc};
 
     struct OtpRenderTestView {

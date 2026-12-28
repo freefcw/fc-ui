@@ -1,6 +1,5 @@
 use crate::capabilities::foundation::theme::use_theme;
 use gpui::*;
-use smallvec::smallvec;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum KBDSize {
@@ -65,7 +64,7 @@ impl RenderOnce for KBD {
             .text_color(theme.tokens.muted_foreground)
             .font_weight(FontWeight::MEDIUM)
             .line_height(relative(1.0))
-            .shadow(smallvec![BoxShadow {
+            .shadow(vec![BoxShadow {
                 color: hsla(0.0, 0.0, 0.0, 0.15),
                 offset: point(px(0.0), px(1.0)),
                 blur_radius: px(0.0),

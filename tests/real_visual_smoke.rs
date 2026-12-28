@@ -44,12 +44,11 @@ fn run() -> anyhow::Result<()> {
         },
     };
     use gpui::{
-        div, point, px, rgb, size, AppContext as _, Context, IntoElement, Modifiers, MouseButton,
-        MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, PlatformInput,
-        RealVisualTestContext, Render, Styled as _, VisualRenderArtifact, VisualTestCapabilities,
-        Window,
+        div, point, px, rgb, size, AppContext as _, Context, HeadlessAppContext, IntoElement,
+        Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _,
+        PlatformInput, Render, Styled as _, Window,
     };
-    use std::{cell::RefCell, rc::Rc, time::Duration};
+    use std::{sync::Arc, time::Duration};
 
     struct FormSmokeView {
         input_state: gpui::Entity<InputState>,
@@ -195,13 +194,13 @@ fn run() -> anyhow::Result<()> {
     }
 
     fn assert_scene_and_image(
-        scene: VisualRenderArtifact,
+        quad_count: usize,
         image: &image::RgbaImage,
         label: &str,
     ) -> anyhow::Result<()> {
         anyhow::ensure!(
-            scene.is_nonblank() && scene.quads > 0,
-            "{label} produced an empty scene: {scene:?}"
+            quad_count > 0,
+            "{label} produced an empty scene (quad_count={quad_count})"
         );
         anyhow::ensure!(
             image.width() > 0 && image.height() > 0,
@@ -225,145 +224,135 @@ fn run() -> anyhow::Result<()> {
     }
 
     fn draw_and_capture(
-        cx: &mut RealVisualTestContext,
+        cx: &mut HeadlessAppContext,
         window: gpui::AnyWindowHandle,
-    ) -> anyhow::Result<(VisualRenderArtifact, image::RgbaImage)> {
-        let artifact = cx.update_window(window, |_, window, app| {
-            let clear = window.draw(app);
-            let artifact = window.visual_render_artifact();
-            window.present_for_visual_test();
-            clear.clear();
-            artifact
+    ) -> anyhow::Result<(usize, image::RgbaImage)> {
+        let quad_count = cx.update_window(window, |_, window, app| {
+            window.draw(app).clear(app);
+            window.painted_quads().len()
         })?;
         let image = cx.capture_screenshot(window)?;
-        Ok((artifact, image))
+        Ok((quad_count, image))
     }
 
-    let capabilities = VisualTestCapabilities::detect();
-    let require_real_visual =
-        std::env::var_os("CI").is_some() || std::env::var_os("FC_UI_REQUIRE_REAL_VISUAL").is_some();
-    let Some(cx) = RealVisualTestContext::new_if_supported() else {
+    let platform_supports_headless = cfg!(any(target_os = "macos", target_os = "linux"));
+    let require_real_visual = platform_supports_headless
+        && (std::env::var_os("CI").is_some()
+            || std::env::var_os("FC_UI_REQUIRE_REAL_VISUAL").is_some());
+    let renderer_available = matches!(gpui_platform::current_headless_renderer(), Ok(Some(_)));
+    if !renderer_available {
         anyhow::ensure!(
             !require_real_visual,
             "real visual renderer is required but not available"
         );
-        println!("real visual renderer is not available; skipping");
+        println!("real visual renderer is not available on this target; skipping");
         return Ok(());
-    };
-    anyhow::ensure!(capabilities.screenshot_capture);
+    }
 
-    let outcome = Rc::new(RefCell::new(None));
-    let outcome_in_run = outcome.clone();
-    cx.run(move |cx| {
-        let result = (|| -> anyhow::Result<()> {
-            fc_ui::init(&mut cx.app.borrow_mut());
+    let text_system = gpui_platform::current_platform(true).text_system();
+    let mut cx = HeadlessAppContext::with_platform(
+        text_system,
+        Arc::new(()),
+        gpui_platform::current_headless_renderer,
+    );
 
-            let form_window = cx.open_offscreen_window(size(px(640.0), px(480.0)), |_, app| {
-                let input_state = app.new(InputState::new);
-                app.new(|_| FormSmokeView { input_state })
-            })?;
-            let form_window = form_window.into();
-            let (form_scene, form_image) = draw_and_capture(cx, form_window)?;
-            assert_scene_and_image(form_scene, &form_image, "form scene")?;
+    cx.update(fc_ui::init);
 
-            let popover_window = cx.open_offscreen_window(size(px(640.0), px(480.0)), |_, app| {
-                app.new(|_| PopoverSmokeView)
-            })?;
-            let popover_window = popover_window.into();
-            let (closed_scene, _) = draw_and_capture(cx, popover_window)?;
+    let form_window = cx.open_window(size(px(640.0), px(480.0)), |_, app| {
+        let input_state = app.new(InputState::new);
+        app.new(|_| FormSmokeView { input_state })
+    })?;
+    let form_window = form_window.into();
+    let (form_quads, form_image) = draw_and_capture(&mut cx, form_window)?;
+    assert_scene_and_image(form_quads, &form_image, "form scene")?;
 
-            let trigger_center = point(px(114.0), px(44.0));
-            cx.update_window(popover_window, |_, window, app| {
-                window.dispatch_event(
-                    PlatformInput::MouseMove(MouseMoveEvent {
-                        position: trigger_center,
-                        pressed_button: None,
-                        modifiers: Modifiers::none(),
-                    }),
-                    app,
-                );
-                window.dispatch_event(
-                    PlatformInput::MouseDown(MouseDownEvent {
-                        position: trigger_center,
-                        button: MouseButton::Left,
-                        modifiers: Modifiers::none(),
-                        click_count: 1,
-                        first_mouse: false,
-                    }),
-                    app,
-                );
-                window.dispatch_event(
-                    PlatformInput::MouseUp(MouseUpEvent {
-                        position: trigger_center,
-                        button: MouseButton::Left,
-                        modifiers: Modifiers::none(),
-                        click_count: 1,
-                    }),
-                    app,
-                );
-            })?;
-            cx.run_until_parked();
-            cx.advance_clock(Duration::from_millis(200));
+    let popover_window = cx.open_window(size(px(640.0), px(480.0)), |_, app| {
+        app.new(|_| PopoverSmokeView)
+    })?;
+    let popover_window = popover_window.into();
+    let (closed_quads, _) = draw_and_capture(&mut cx, popover_window)?;
 
-            let (open_scene, open_image) = draw_and_capture(cx, popover_window)?;
-            anyhow::ensure!(
-                open_scene.paint_operations > closed_scene.paint_operations,
-                "opening Popover with Select should add paint operations: closed={closed_scene:?}, open={open_scene:?}"
-            );
-            assert_scene_and_image(open_scene, &open_image, "popover scene")?;
+    let trigger_center = point(px(114.0), px(44.0));
+    cx.update_window(popover_window, |_, window, app| {
+        window.dispatch_event(
+            PlatformInput::MouseMove(MouseMoveEvent {
+                position: trigger_center,
+                pressed_button: None,
+                modifiers: Modifiers::none(),
+            }),
+            app,
+        );
+        window.dispatch_event(
+            PlatformInput::MouseDown(MouseDownEvent {
+                position: trigger_center,
+                button: MouseButton::Left,
+                modifiers: Modifiers::none(),
+                click_count: 1,
+                first_mouse: false,
+            }),
+            app,
+        );
+        window.dispatch_event(
+            PlatformInput::MouseUp(MouseUpEvent {
+                position: trigger_center,
+                button: MouseButton::Left,
+                modifiers: Modifiers::none(),
+                click_count: 1,
+            }),
+            app,
+        );
+    })?;
+    cx.run_until_parked();
+    cx.advance_clock(Duration::from_millis(200));
 
-            let overlay_window = cx.open_offscreen_window(size(px(640.0), px(480.0)), |_, app| {
-                let dialog = app.new(|cx| {
-                    Dialog::new(cx)
-                        .size(DialogSize::Sm)
-                        .title("Transparent overlay")
-                        .description("The dialog is rendered above a glass surface.")
-                        .child(|_, _| div().h(px(40.0)).child("Dialog content"))
-                });
-                app.new(|_| OverlaySmokeView { dialog })
-            })?;
-            let overlay_window = overlay_window.into();
-            let (overlay_scene, overlay_image) = draw_and_capture(cx, overlay_window)?;
-            assert_scene_and_image(overlay_scene, &overlay_image, "transparent overlay scene")?;
+    let (open_quads, open_image) = draw_and_capture(&mut cx, popover_window)?;
+    anyhow::ensure!(
+        open_quads > closed_quads,
+        "opening Popover with Select should add quads: closed={closed_quads}, open={open_quads}"
+    );
+    assert_scene_and_image(open_quads, &open_image, "popover scene")?;
 
-            // Charts (shared grid/legend/label foundations) must produce a
-            // populated, non-solid scene.
-            let chart_window = cx.open_offscreen_window(size(px(640.0), px(480.0)), |_, app| {
-                app.new(|_| ChartSmokeView)
-            })?;
-            let chart_window = chart_window.into();
-            let (chart_scene, chart_image) = draw_and_capture(cx, chart_window)?;
-            assert_scene_and_image(chart_scene, &chart_image, "chart scene")?;
+    let overlay_window = cx.open_window(size(px(640.0), px(480.0)), |_, app| {
+        let dialog = app.new(|cx| {
+            Dialog::new(cx)
+                .size(DialogSize::Sm)
+                .title("Transparent overlay")
+                .description("The dialog is rendered above a glass surface.")
+                .child(|_, _| div().h(px(40.0)).child("Dialog content"))
+        });
+        app.new(|_| OverlaySmokeView { dialog })
+    })?;
+    let overlay_window = overlay_window.into();
+    let (overlay_quads, overlay_image) = draw_and_capture(&mut cx, overlay_window)?;
+    assert_scene_and_image(overlay_quads, &overlay_image, "transparent overlay scene")?;
 
-            // Sliders (shared track/thumb constructors) must render both the
-            // single- and dual-thumb variants.
-            let slider_window = cx.open_offscreen_window(size(px(640.0), px(480.0)), |_, app| {
-                let slider = app.new(|cx| {
-                    let mut state = SliderState::new(cx);
-                    state.set_value(40.0, cx);
-                    state
-                });
-                let range = app.new(|cx| {
-                    let mut state = RangeSliderState::new(cx);
-                    state.set_start_value(20.0, cx);
-                    state.set_end_value(70.0, cx);
-                    state
-                });
-                app.new(|_| SliderSmokeView { slider, range })
-            })?;
-            let slider_window = slider_window.into();
-            let (slider_scene, slider_image) = draw_and_capture(cx, slider_window)?;
-            assert_scene_and_image(slider_scene, &slider_image, "slider scene")?;
-            Ok(())
-        })();
-        *outcome_in_run.borrow_mut() = Some(result);
-        cx.quit();
-    });
+    // Charts (shared grid/legend/label foundations) must produce a
+    // populated, non-solid scene.
+    let chart_window = cx.open_window(size(px(640.0), px(480.0)), |_, app| {
+        app.new(|_| ChartSmokeView)
+    })?;
+    let chart_window = chart_window.into();
+    let (chart_quads, chart_image) = draw_and_capture(&mut cx, chart_window)?;
+    assert_scene_and_image(chart_quads, &chart_image, "chart scene")?;
 
-    let result = outcome.borrow_mut().take().unwrap_or_else(|| {
-        Err(anyhow::anyhow!(
-            "real visual smoke did not report an outcome"
-        ))
-    });
-    result
+    // Sliders (shared track/thumb constructors) must render both the
+    // single- and dual-thumb variants.
+    let slider_window = cx.open_window(size(px(640.0), px(480.0)), |_, app| {
+        let slider = app.new(|cx| {
+            let mut state = SliderState::new(cx);
+            state.set_value(40.0, cx);
+            state
+        });
+        let range = app.new(|cx| {
+            let mut state = RangeSliderState::new(cx);
+            state.set_start_value(20.0, cx);
+            state.set_end_value(70.0, cx);
+            state
+        });
+        app.new(|_| SliderSmokeView { slider, range })
+    })?;
+    let slider_window = slider_window.into();
+    let (slider_quads, slider_image) = draw_and_capture(&mut cx, slider_window)?;
+    assert_scene_and_image(slider_quads, &slider_image, "slider scene")?;
+    Ok(())
 }

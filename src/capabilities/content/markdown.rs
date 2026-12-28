@@ -487,7 +487,7 @@ mod tests {
             calls: calls.clone(),
         });
 
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         let link_bounds = cx
             .debug_bounds("rich-text-link")
             .expect("Markdown link should have rendered bounds");
@@ -497,7 +497,7 @@ mod tests {
         );
         cx.simulate_mouse_move(link_position, None, Modifiers::none());
         cx.simulate_mouse_down(link_position, MouseButton::Left, Modifiers::none());
-        cx.update(|window, cx| window.draw(cx).clear());
+        cx.update(|window, cx| window.draw(cx).clear(cx));
         cx.simulate_mouse_up(link_position, MouseButton::Left, Modifiers::none());
 
         assert_eq!(calls.get(), 1);

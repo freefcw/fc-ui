@@ -45,7 +45,7 @@ fn retained_scene_svg_animations_do_not_rerender_enclosing_view(cx: &mut TestApp
         move |_, _| AnimatedIndicatorsView { renders }
     });
     cx.simulate_resize(size(px(480.0), px(120.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
     let initial_renders = renders.get();
     assert!(initial_renders >= 1);
 

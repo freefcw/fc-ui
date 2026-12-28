@@ -81,7 +81,7 @@ impl AlertDialog {
         self
     }
 
-    fn restore_previous_focus(&mut self, window: &mut Window, cx: &App) {
+    fn restore_previous_focus(&mut self, window: &mut Window, cx: &mut App) {
         self.focus_guard.restore_focus(window, cx);
     }
 
@@ -160,7 +160,7 @@ impl Render for AlertDialog {
                     .border_1()
                     .border_color(theme.tokens.border)
                     .rounded(theme.tokens.radius_lg)
-                    .shadow(smallvec::smallvec![BoxShadow {
+                    .shadow(vec![BoxShadow {
                         color: hsla(0.0, 0.0, 0.0, 0.25),
                         offset: point(px(0.0), px(8.0)),
                         blur_radius: px(24.0),

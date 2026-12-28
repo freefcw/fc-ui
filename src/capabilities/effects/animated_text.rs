@@ -1,4 +1,4 @@
-use crate::capabilities::motion::animations::easings;
+use crate::capabilities::motion::animations::{delayed_animation, easings};
 use gpui::{prelude::FluentBuilder as _, *};
 use std::time::Duration;
 
@@ -109,9 +109,7 @@ impl RenderOnce for AnimatedText {
 
             let anim_el = char_el.with_animation(
                 char_id,
-                Animation::new(duration)
-                    .with_easing(easings::ease_out_cubic)
-                    .with_delay(delay),
+                delayed_animation(delay, duration, easings::ease_out_cubic),
                 move |el, char_t| match animation_type {
                     TextAnimation::FadeUp => {
                         let offset = (1.0 - char_t) * 12.0;

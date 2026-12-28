@@ -402,8 +402,8 @@ impl Render for MenuBar {
                         deferred(
                             anchored()
                                 .snap_to_window_with_margin(px(8.0))
-                                .anchor(Corner::TopLeft)
-                                .attach(bounds, Corner::BottomLeft)
+                                .anchor(Anchor::TopLeft)
+                                .attach(bounds, Anchor::BottomLeft)
                                 .child(div().occlude().child(menu)),
                         )
                         .with_priority(1)
@@ -432,7 +432,7 @@ impl Render for MenuBar {
                                     this.previous_focus = window.focused(cx);
                                 }
                                 this.active_menu = Some(idx);
-                                window.focus(&focus_handle);
+                                window.focus(&focus_handle, cx);
                             } else {
                                 this.active_menu = None;
                                 this.previous_focus = None;

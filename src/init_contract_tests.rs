@@ -29,7 +29,8 @@ use crate::capabilities::{
         sheet,
     },
 };
-use gpui::{Action, App, TestApp};
+use gpui::TestApp;
+use gpui::{Action, App};
 
 fn binding_count(cx: &App, action: &dyn Action) -> usize {
     cx.key_bindings()

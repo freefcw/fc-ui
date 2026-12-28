@@ -99,7 +99,7 @@ impl<T: Clone + Debug + 'static> Render for DragData<T> {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::MEDIUM)
                     .rounded(theme.tokens.radius_md)
-                    .shadow(smallvec::smallvec![BoxShadow {
+                    .shadow(vec![BoxShadow {
                         color: hsla(0.0, 0.0, 0.0, 0.3),
                         offset: point(px(0.0), px(4.0)),
                         blur_radius: px(12.0),

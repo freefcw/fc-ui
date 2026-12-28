@@ -1,4 +1,4 @@
-use crate::capabilities::motion::animations::easings;
+use crate::capabilities::motion::animations::{delayed_animation, easings};
 use gpui::{prelude::FluentBuilder as _, *};
 use std::time::Duration;
 
@@ -133,9 +133,7 @@ impl RenderOnce for TextReveal {
 
             let seg_el = div().id(seg_id.clone()).child(display_text).with_animation(
                 seg_id,
-                Animation::new(duration)
-                    .with_easing(easing)
-                    .with_delay(delay),
+                delayed_animation(delay, duration, easing),
                 move |el, seg_t| {
                     let offset = (1.0 - seg_t) * 8.0;
                     el.opacity(seg_t).mt(px(offset))

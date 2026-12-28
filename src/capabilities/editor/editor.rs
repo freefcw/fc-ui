@@ -2819,16 +2819,12 @@ impl EditorState {
             Timer::after(Duration::from_millis(200)).await;
 
             // Snapshot content and cursor on the main thread, then search in background
-            let search_input = cx.update(|cx| {
+            let (content, cursor_byte, content_version) = cx.update(|cx| {
                 let state = entity.read(cx);
                 let content = state.rope.to_string();
                 let cursor_byte = state.pos_to_byte_offset(state.cursor);
                 (content, cursor_byte, state.content_version)
             });
-
-            let Ok((content, cursor_byte, content_version)) = search_input else {
-                return;
-            };
 
             let query_for_commit = query_owned.clone();
             let matches = smol::unblock(move || {
@@ -3171,7 +3167,7 @@ impl EditorState {
         let mut new_offset_y = offset.y;
         if target_y < current_top || target_y + line_height > current_bottom {
             new_offset_y = -(target_y - viewport_height / 2.0 + line_height / 2.0);
-            let max_offset = self.scroll_handle.max_offset().height;
+            let max_offset = self.scroll_handle.max_offset().y;
             new_offset_y = new_offset_y.max(-max_offset).min(px(0.0));
         }
 
@@ -3207,7 +3203,7 @@ impl EditorState {
             new_offset_y = -(cursor_y + line_height - viewport_height);
         }
 
-        let max_offset = self.scroll_handle.max_offset().height;
+        let max_offset = self.scroll_handle.max_offset().y;
         new_offset_y = new_offset_y.max(-max_offset).min(px(0.0));
 
         if (new_offset_y - offset.y).abs() > px(0.0) {
@@ -3292,68 +3288,62 @@ impl EditorState {
         let line_height = self.line_height;
         self.autoscroll_task = Some(cx.spawn(async move |_, cx| loop {
             Timer::after(Duration::from_millis(50)).await;
-            let should_continue = cx
-                .update(|cx| {
-                    entity.update(cx, |state, cx| {
-                        if !state.is_selecting {
-                            return false;
-                        }
-                        let Some(mouse_pos) = state.last_mouse_pos else {
-                            return true;
-                        };
-                        let Some(bounds) = state.last_bounds else {
-                            return true;
-                        };
+            let should_continue = cx.update(|cx| {
+                entity.update(cx, |state, cx| {
+                    if !state.is_selecting {
+                        return false;
+                    }
+                    let Some(mouse_pos) = state.last_mouse_pos else {
+                        return true;
+                    };
+                    let Some(bounds) = state.last_bounds else {
+                        return true;
+                    };
 
-                        let viewport_bounds = state.scroll_handle.bounds();
-                        if viewport_bounds.size.height == px(0.0) {
-                            return true;
-                        }
-                        let viewport_top = viewport_bounds.top();
-                        let viewport_bottom = viewport_bounds.bottom();
-                        let mouse_y = mouse_pos.y;
-                        let edge_zone = line_height * 1.5;
-                        let mut scrolled = false;
+                    let viewport_bounds = state.scroll_handle.bounds();
+                    if viewport_bounds.size.height == px(0.0) {
+                        return true;
+                    }
+                    let viewport_top = viewport_bounds.top();
+                    let viewport_bottom = viewport_bounds.bottom();
+                    let mouse_y = mouse_pos.y;
+                    let edge_zone = line_height * 1.5;
+                    let mut scrolled = false;
 
-                        if mouse_y < viewport_top + edge_zone {
-                            let speed = ((viewport_top + edge_zone - mouse_y) / edge_zone)
-                                .max(0.5)
-                                .min(5.0);
-                            let offset = state.scroll_handle.offset();
-                            let new_y = (offset.y + line_height * speed).min(px(0.0));
-                            state.scroll_handle.set_offset(point(offset.x, new_y));
-                            scrolled = true;
-                        } else if mouse_y > viewport_bottom - edge_zone {
-                            let speed = ((mouse_y - (viewport_bottom - edge_zone)) / edge_zone)
-                                .max(0.5)
-                                .min(5.0);
-                            let offset = state.scroll_handle.offset();
-                            let max_offset = state.scroll_handle.max_offset().height;
-                            let new_y = (offset.y - line_height * speed).max(-max_offset);
-                            state.scroll_handle.set_offset(point(offset.x, new_y));
-                            scrolled = true;
-                        }
+                    if mouse_y < viewport_top + edge_zone {
+                        let speed = ((viewport_top + edge_zone - mouse_y) / edge_zone)
+                            .max(0.5)
+                            .min(5.0);
+                        let offset = state.scroll_handle.offset();
+                        let new_y = (offset.y + line_height * speed).min(px(0.0));
+                        state.scroll_handle.set_offset(point(offset.x, new_y));
+                        scrolled = true;
+                    } else if mouse_y > viewport_bottom - edge_zone {
+                        let speed = ((mouse_y - (viewport_bottom - edge_zone)) / edge_zone)
+                            .max(0.5)
+                            .min(5.0);
+                        let offset = state.scroll_handle.offset();
+                        let max_offset = state.scroll_handle.max_offset().y;
+                        let new_y = (offset.y - line_height * speed).max(-max_offset);
+                        state.scroll_handle.set_offset(point(offset.x, new_y));
+                        scrolled = true;
+                    }
 
-                        if scrolled {
-                            let gutter_width = state.last_mouse_gutter_width;
-                            let pos = state.position_for_mouse(
-                                mouse_pos,
-                                bounds,
-                                gutter_width,
-                                line_height,
-                            );
-                            if let Some(ref mut sel) = state.selection {
-                                sel.cursor = pos;
-                            } else {
-                                state.selection = Some(Selection::new(state.cursor, pos));
-                            }
-                            state.cursor = pos;
-                            cx.notify();
+                    if scrolled {
+                        let gutter_width = state.last_mouse_gutter_width;
+                        let pos =
+                            state.position_for_mouse(mouse_pos, bounds, gutter_width, line_height);
+                        if let Some(ref mut sel) = state.selection {
+                            sel.cursor = pos;
+                        } else {
+                            state.selection = Some(Selection::new(state.cursor, pos));
                         }
-                        true
-                    })
+                        state.cursor = pos;
+                        cx.notify();
+                    }
+                    true
                 })
-                .unwrap_or(false);
+            });
             if !should_continue {
                 break;
             }
@@ -3668,13 +3658,6 @@ struct PrepaintState {
     line_height: Pixels,
 }
 
-impl IntoElement for EditorElement {
-    type Element = Self;
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl Element for EditorElement {
     type RequestLayoutState = ();
     type PrepaintState = PrepaintState;
@@ -3965,6 +3948,8 @@ impl Element for EditorElement {
                 let _ = cached.paint(
                     point(bounds.left() + gutter_width - scroll_offset_x, y),
                     line_height,
+                    gpui::TextAlign::Left,
+                    None,
                     window,
                     cx,
                 );
@@ -3992,6 +3977,8 @@ impl Element for EditorElement {
             let _ = shaped.paint(
                 point(bounds.left() + gutter_width - scroll_offset_x, y),
                 line_height,
+                gpui::TextAlign::Left,
+                None,
                 window,
                 cx,
             );
@@ -4034,9 +4021,6 @@ impl Element for EditorElement {
                 border_widths: Edges::default(),
                 border_color: Hsla::transparent_black(),
                 border_style: BorderStyle::default(),
-                continuous_corners: false,
-                transform: Default::default(),
-                blend_mode: Default::default(),
             });
 
             let mut line_num_buf2 = String::with_capacity(8);
@@ -4073,7 +4057,14 @@ impl Element for EditorElement {
                     &[line_num_run],
                     None,
                 );
-                let _ = shaped.paint(point(bounds.left() + px(6.0), y), line_height, window, cx);
+                let _ = shaped.paint(
+                    point(bounds.left() + px(6.0), y),
+                    line_height,
+                    gpui::TextAlign::Left,
+                    None,
+                    window,
+                    cx,
+                );
 
                 let fold_start = fold_ranges.iter().any(|f| f.start_line == line_idx);
                 let is_folded = folded_ranges.iter().any(|f| f.start_line == line_idx);
@@ -4092,6 +4083,7 @@ impl Element for EditorElement {
                     let _ = window.paint_svg(
                         icon_bounds,
                         icon_path,
+                        None,
                         TransformationMatrix::default(),
                         fold_marker_color,
                         cx,
@@ -4243,9 +4235,6 @@ impl Element for EditorElement {
                                     border_widths: Edges::all(px(1.0)),
                                     border_color: bracket_match_color,
                                     border_style: BorderStyle::default(),
-                                    continuous_corners: false,
-                                    transform: Default::default(),
-                                    blend_mode: Default::default(),
                                 });
                             }
                         }
@@ -4329,9 +4318,6 @@ impl Element for EditorElement {
                             border_widths: Edges::default(),
                             border_color: Hsla::transparent_black(),
                             border_style: BorderStyle::default(),
-                            continuous_corners: false,
-                            transform: Default::default(),
-                            blend_mode: Default::default(),
                         });
                     }
                 }
@@ -4889,7 +4875,7 @@ impl RenderOnce for Editor {
                     state.update(cx, |s, cx| {
                         s.on_mouse_down(event, bounds, gutter_width, line_height, window, cx);
                     });
-                    window.focus(&state.read(cx).focus_handle(cx));
+                    window.focus(&state.read(cx).focus_handle(cx), cx);
                 }
             })
             .on_mouse_move({
@@ -4915,7 +4901,7 @@ impl RenderOnce for Editor {
                 MouseButton::Left,
                 window.listener_for(&self.state, EditorState::on_mouse_up),
             )
-            .on_scroll_wheel({
+            .on_scroll({
                 let state = self.state.clone();
                 move |event: &ScrollEvent, _window: &mut Window, cx: &mut App| {
                     let delta_x = match event.delta {
@@ -4934,9 +4920,12 @@ impl RenderOnce for Editor {
                     .flex()
                     .flex_col()
                     .size_full()
-                    .child(div().flex_1().overflow_hidden().child(
-                        scrollable_vertical(self.state.clone()).with_scroll_handle(scroll_handle),
-                    ))
+                    .child(
+                        div().flex_1().overflow_hidden().child(
+                            scrollable_vertical(self.state.clone().into_any_element())
+                                .with_scroll_handle(scroll_handle),
+                        ),
+                    )
                     .child(HorizontalScrollbar::new(self.state.clone(), cx)),
             )
     }
@@ -5055,6 +5044,7 @@ impl RenderOnce for HorizontalScrollbar {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     #[::core::prelude::v1::test]
     fn text_edit_range_maps_cursor_and_selection_offsets() {

@@ -457,6 +457,7 @@ impl RenderOnce for RangeSlider {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     #[gpui::test]
     fn set_min_above_current_max_preserves_range_ordering() {

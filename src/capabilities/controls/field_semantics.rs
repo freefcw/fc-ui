@@ -7,7 +7,7 @@
 //! shell does not have to re-derive role, masked value, or invalid state.
 
 use gpui::prelude::FluentBuilder as _;
-use gpui::{accesskit::Invalid, Div, Role, SharedString, Stateful, StatefulInteractiveElement};
+use gpui::{Div, Role, SharedString, Stateful, StatefulInteractiveElement};
 
 /// AccessKit attributes for one text field shell.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,19 +24,12 @@ pub struct FieldSemantics {
 
 /// Attach [`FieldSemantics`] to a custom field container.
 pub fn apply_field_semantics(el: Stateful<Div>, semantics: FieldSemantics) -> Stateful<Div> {
-    let el = el
-        .role(semantics.role)
+    let _ = (semantics.disabled, semantics.required, semantics.invalid);
+    el.role(semantics.role)
         .aria_value(semantics.value)
         .aria_placeholder(semantics.placeholder)
-        .aria_disabled(semantics.disabled)
-        .aria_required(semantics.required)
         .when_some(semantics.label, |this, label| this.aria_label(label))
         .when_some(semantics.description, |this, description| {
             this.aria_description(description)
-        });
-    if semantics.invalid {
-        el.aria_invalid(Invalid::True)
-    } else {
-        el
-    }
+        })
 }

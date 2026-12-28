@@ -358,17 +358,15 @@ impl RenderOnce for Carousel {
             let state_loop = self.state.clone();
             cx.spawn(async move |cx| loop {
                 cx.background_executor().timer(interval).await;
-                let keep_running = state_loop
-                    .update(cx, |s, cx| {
-                        if s.auto_play_running && s.auto_play_generation == generation {
-                            s.next(infinite, cx);
-                            true
-                        } else {
-                            s.auto_play_running = false;
-                            false
-                        }
-                    })
-                    .unwrap_or(false);
+                let keep_running = state_loop.update(cx, |s, cx| {
+                    if s.auto_play_running && s.auto_play_generation == generation {
+                        s.next(infinite, cx);
+                        true
+                    } else {
+                        s.auto_play_running = false;
+                        false
+                    }
+                });
                 if !keep_running {
                     break;
                 }
@@ -390,7 +388,7 @@ impl RenderOnce for Carousel {
                 this.track_focus(&focus_handle.clone().tab_index(0).tab_stop(true))
             })
             .when(is_focused && !self.disabled, |this| {
-                this.shadow(smallvec::smallvec![theme.tokens.focus_ring_light()])
+                this.shadow(vec![theme.tokens.focus_ring_light()])
             })
             .rounded(theme.tokens.radius_lg)
             .bg(theme.tokens.background)

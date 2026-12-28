@@ -152,7 +152,6 @@ impl RenderOnce for Checkbox {
             .role(Role::CheckBox)
             .when_some(aria_label, |this, label| this.aria_label(label))
             .aria_toggled(aria_toggled)
-            .aria_disabled(self.disabled)
             .when(!self.disabled, |this| {
                 this.track_focus(&focus_handle.tab_index(0).tab_stop(true))
             })

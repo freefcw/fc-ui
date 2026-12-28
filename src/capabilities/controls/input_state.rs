@@ -1203,12 +1203,12 @@ impl InputState {
     }
 
     pub fn tab(&mut self, _: &Tab, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus_next();
+        window.focus_next(cx);
         cx.emit(InputEvent::Tab);
     }
 
     pub fn shift_tab(&mut self, _: &ShiftTab, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus_prev();
+        window.focus_prev(cx);
         cx.emit(InputEvent::ShiftTab);
     }
 
@@ -1739,14 +1739,6 @@ struct PrepaintState {
     selection: Option<PaintQuad>,
 }
 
-impl IntoElement for InputTextElement {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl gpui::Element for InputTextElement {
     type RequestLayoutState = ();
     type PrepaintState = PrepaintState;
@@ -1931,7 +1923,14 @@ impl gpui::Element for InputTextElement {
             return;
         };
         if line
-            .paint(bounds.origin, window.line_height(), window, cx)
+            .paint(
+                bounds.origin,
+                window.line_height(),
+                gpui::TextAlign::Left,
+                None,
+                window,
+                cx,
+            )
             .is_err()
         {
             return;
@@ -2116,6 +2115,7 @@ pub fn wire_actions(state: &Entity<InputState>, window: &mut Window, cx: &App) -
 mod tests {
     use super::*;
     use crate::capabilities::foundation::theme::{install_theme, Theme};
+    use core::prelude::v1::test;
     use std::sync::Arc;
 
     struct TestView {

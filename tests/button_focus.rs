@@ -5,7 +5,7 @@ use gpui::{
 };
 
 fn draw(cx: &mut VisualTestContext) {
-    cx.update(|window, cx| window.draw(cx).clear());
+    cx.update(|window, cx| window.draw(cx).clear(cx));
 }
 
 fn decorate<T: gpui::InteractiveElement>(element: T, handle: &FocusHandle) -> T {
@@ -36,7 +36,7 @@ fn assert_external_focus(cx: &mut TestAppContext, icon: bool) {
         stop: true,
     });
     draw(cx);
-    cx.update(|window, _| window.focus_next());
+    cx.update(|window, cx| window.focus_next(cx));
     let handle = host.read_with(cx, |host, _| host.handle.clone());
     assert_eq!(cx.update(|window, cx| window.focused(cx)), Some(handle));
 }
@@ -60,7 +60,7 @@ fn external_focus_preserves_a_non_tab_stop_handle(cx: &mut TestAppContext) {
             stop: false,
         });
         draw(cx);
-        cx.update(|window, _| window.focus_next());
+        cx.update(|window, cx| window.focus_next(cx));
         assert!(cx.update(|window, cx| window.focused(cx)).is_none());
     }
 }
@@ -113,7 +113,7 @@ fn trait_tab_stop_and_disabled_states_are_preserved(cx: &mut TestAppContext) {
             stop: disabled || loading,
         });
         draw(cx);
-        cx.update(|window, _| window.focus_next());
+        cx.update(|window, cx| window.focus_next(cx));
         assert!(cx.update(|window, cx| window.focused(cx)).is_none());
     }
 }

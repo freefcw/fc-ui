@@ -67,7 +67,7 @@ impl RenderOnce for Card {
             .border_1()
             .border_color(theme.tokens.border)
             .rounded(theme.tokens.radius_lg)
-            .shadow(smallvec::smallvec![shadow_sm])
+            .shadow(vec![shadow_sm])
             .overflow_hidden();
 
         if let Some(header) = self.header {

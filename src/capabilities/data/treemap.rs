@@ -373,9 +373,6 @@ impl RenderOnce for TreeMap {
                                 border_widths: Edges::all(px(1.0)),
                                 border_color,
                                 border_style: BorderStyle::default(),
-                                continuous_corners: false,
-                                transform: Default::default(),
-                                blend_mode: Default::default(),
                             });
                         }
 
@@ -422,8 +419,14 @@ impl RenderOnce for TreeMap {
                                 if text_w <= max_w {
                                     let tx = rect.x + 4.0;
                                     let ty = rect.y + 4.0;
-                                    let _ =
-                                        shaped.paint(point(px(tx), px(ty)), font_px, window, cx);
+                                    let _ = shaped.paint(
+                                        point(px(tx), px(ty)),
+                                        font_px,
+                                        gpui::TextAlign::Left,
+                                        None,
+                                        window,
+                                        cx,
+                                    );
                                 }
                             }
                         }

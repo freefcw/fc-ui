@@ -445,7 +445,7 @@ fn fractional_padding_does_not_create_phantom_scroll(cx: &mut TestAppContext) {
         view.into_any_element()
     });
 
-    assert_eq!(handle.max_offset().height, px(0.));
+    assert_eq!(handle.max_offset().y, px(0.));
     assert_eq!(handle.offset().y, px(0.));
 }
 
@@ -497,7 +497,7 @@ fn uniform_virtual_list_keeps_item_spacing_accurate_past_f32_precision_cliff(
         item_bounds: item_bounds.clone(),
     });
     cx.simulate_resize(size(px(300.0), px(200.0)));
-    cx.update(|window, app| window.draw(app).clear());
+    cx.update(|window, app| window.draw(app).clear(app));
 
     // Past 2^27 px, f32 can only represent multiples of 16 px. At -216_000_064 px
     // (16 px into item 9_000_002), consecutive items must remain exactly 24 px apart.

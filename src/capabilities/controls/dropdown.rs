@@ -201,7 +201,7 @@ impl RenderOnce for Dropdown {
                         move |_, window, cx| {
                             state.update(cx, |s, cx| s.toggle(cx));
                             if state.read(cx).is_open() {
-                                window.focus(&focus_handle);
+                                window.focus(&focus_handle, cx);
                             }
                         }
                     })
@@ -227,7 +227,7 @@ impl RenderOnce for Dropdown {
                         .border_1()
                         .border_color(theme.tokens.border)
                         .rounded(theme.tokens.radius_md)
-                        .shadow(smallvec::smallvec![BoxShadow {
+                        .shadow(vec![BoxShadow {
                             color: hsla(0.0, 0.0, 0.0, 0.15),
                             offset: point(px(0.0), px(4.0)),
                             blur_radius: px(12.0),

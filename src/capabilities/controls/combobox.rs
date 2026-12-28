@@ -274,7 +274,7 @@ impl<T: Clone + 'static> Combobox<T> {
             self.state.update(cx, |state, cx| {
                 state.toggle_open();
                 if state.is_open {
-                    window.focus(&self.focus_handle);
+                    window.focus(&self.focus_handle, cx);
                     state.focused_index = Some(0);
                 }
                 cx.notify(); // Trigger re-render
@@ -677,6 +677,7 @@ impl<T: Clone + 'static> EventEmitter<ComboboxEvent> for Combobox<T> {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::prelude::v1::test;
 
     #[gpui::test]
     fn filters_items_with_the_configured_filter_fn() {
