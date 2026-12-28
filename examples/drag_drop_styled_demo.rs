@@ -36,7 +36,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -59,7 +59,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| DragDropStyledDemo::new()),
             )
-            .unwrap();
+            .detach();
         });
 }
 
@@ -277,7 +277,7 @@ impl DragDropStyledDemo {
                     .border_2()
                     .border_color(accent_color.opacity(0.3))
                     .bg(accent_color.opacity(0.05))
-                    .shadow(smallvec::smallvec![BoxShadow {
+                    .shadow(vec![BoxShadow {
                         color: accent_color.opacity(0.1),
                         offset: point(px(0.0), px(2.0)),
                         blur_radius: px(8.0),
@@ -325,7 +325,7 @@ impl DragDropStyledDemo {
                                 Draggable::new((zone_id, task_id), drag_data)
                                     // Custom styling for draggable items
                                     .rounded(px(8.0))
-                                    .shadow(smallvec::smallvec![BoxShadow {
+                                    .shadow(vec![BoxShadow {
                                         color: hsla(0.0, 0.0, 0.0, 0.05),
                                         offset: point(px(0.0), px(1.0)),
                                         blur_radius: px(3.0),
@@ -397,7 +397,7 @@ impl DragDropStyledDemo {
                                 Draggable::new("gradient-1", DragData::new("Item 1".to_string()))
                                     .bg(Hsla::from(rgb(0x8b5cf6)))
                                     .rounded(px(12.0))
-                                    .shadow(smallvec::smallvec![BoxShadow {
+                                    .shadow(vec![BoxShadow {
                                         color: Hsla::from(rgb(0x8b5cf6)).opacity(0.4),
                                         offset: point(px(0.0), px(4.0)),
                                         blur_radius: px(12.0),
@@ -417,7 +417,7 @@ impl DragDropStyledDemo {
                                 Draggable::new("gradient-2", DragData::new("Item 2".to_string()))
                                     .bg(Hsla::from(rgb(0xec4899)))
                                     .rounded(px(12.0))
-                                    .shadow(smallvec::smallvec![BoxShadow {
+                                    .shadow(vec![BoxShadow {
                                         color: Hsla::from(rgb(0xec4899)).opacity(0.4),
                                         offset: point(px(0.0), px(4.0)),
                                         blur_radius: px(12.0),
@@ -437,7 +437,7 @@ impl DragDropStyledDemo {
                                 Draggable::new("gradient-3", DragData::new("Item 3".to_string()))
                                     .bg(Hsla::from(rgb(0x06b6d4)))
                                     .rounded(px(12.0))
-                                    .shadow(smallvec::smallvec![BoxShadow {
+                                    .shadow(vec![BoxShadow {
                                         color: Hsla::from(rgb(0x06b6d4)).opacity(0.4),
                                         offset: point(px(0.0), px(4.0)),
                                         blur_radius: px(12.0),
@@ -473,7 +473,7 @@ impl DragDropStyledDemo {
                                     .drop_zone_style(DropZoneStyle::Solid)
                                     .min_h(px(120.0))
                                     .w(px(200.0))
-                                    .shadow(smallvec::smallvec![BoxShadow {
+                                    .shadow(vec![BoxShadow {
                                         color: hsla(0.0, 0.0, 0.0, 0.15),
                                         offset: point(px(0.0), px(8.0)),
                                         blur_radius: px(24.0),
@@ -492,7 +492,7 @@ impl DragDropStyledDemo {
                                     .drop_zone_style(DropZoneStyle::Filled)
                                     .min_h(px(120.0))
                                     .w(px(200.0))
-                                    .shadow(smallvec::smallvec![BoxShadow {
+                                    .shadow(vec![BoxShadow {
                                         color: hsla(0.0, 0.0, 0.0, 0.15),
                                         offset: point(px(0.0), px(8.0)),
                                         blur_radius: px(24.0),

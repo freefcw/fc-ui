@@ -44,14 +44,14 @@ impl Render for EditorScrollTestApp {
                 move |_event, window, cx| {
                     // Focus the editor when clicking anywhere in the app
                     let focus_handle = editor.read(cx).focus_handle(cx);
-                    window.focus(&focus_handle);
+                    window.focus(&focus_handle, cx);
                 }
             })
     }
 }
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         // Initialize fc-ui
         fc_ui::init(cx);
 
@@ -70,6 +70,6 @@ fn main() {
             },
             |_window, cx| cx.new(|cx| EditorScrollTestApp::new(cx)),
         )
-        .unwrap();
+        .detach();
     });
 }

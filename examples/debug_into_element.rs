@@ -2,9 +2,9 @@
 
 use fc_ui::layout::{ScrollContainer, ScrollDirection};
 use gpui::{
-    div, prelude::*, px, rgb, size, AnyElement, App, Application, Bounds, Context,
-    InteractiveElement, Interactivity, ParentElement, Stateful, StatefulInteractiveElement,
-    StyleRefinement, Styled, Window, WindowBounds, WindowOptions,
+    div, prelude::*, px, rgb, size, AnyElement, App, Bounds, Context, InteractiveElement,
+    Interactivity, ParentElement, Stateful, StatefulInteractiveElement, StyleRefinement, Styled,
+    Window, WindowBounds, WindowOptions,
 };
 
 // Create our own version WITH debug prints
@@ -108,7 +108,7 @@ impl Render for DebugTest {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(600.), px(700.0)), cx);
         cx.open_window(
             WindowOptions {
@@ -117,7 +117,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| DebugTest {}),
         )
-        .unwrap();
+        .detach();
         cx.activate(true);
     });
 }

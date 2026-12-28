@@ -471,7 +471,7 @@ impl Render for ProgressDemo {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         // Initialize the UI library
         fc_ui::init(cx);
 
@@ -491,7 +491,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| ProgressDemo::new()),
         )
-        .unwrap();
+        .detach();
 
         cx.activate(true);
     });

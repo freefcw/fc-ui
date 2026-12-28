@@ -2,7 +2,7 @@ use fc_ui::prelude::*;
 use gpui::WeakEntity;
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         cx.open_window(
             WindowOptions {
                 titlebar: Some(gpui::TitlebarOptions {
@@ -23,7 +23,7 @@ fn main() {
                 })
             },
         )
-        .unwrap();
+        .detach();
     });
 }
 

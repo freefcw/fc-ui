@@ -16,12 +16,12 @@ use fc_ui::layout::*;
 use gpui::*;
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         cx.activate(true);
         cx.open_window(WindowOptions::default(), |_, cx| {
             cx.new(|_| ComplexLayoutDemo::new())
         })
-        .unwrap();
+        .detach();
     });
 }
 

@@ -2,7 +2,7 @@
 
 ## Project Summary
 
-fc-ui (crate root `fc_ui`, repository `freefcw/fc-ui`) is a Rust GPUI component library with reusable UI primitives, demos, and docs. It builds against `fc-gpui`, imported as `gpui`.
+fc-ui (crate root `fc_ui`, repository `freefcw/fc-ui`) is a Rust GPUI component library with reusable UI primitives, demos, and docs. It builds against official `gpui` 0.3 (and `gpui_platform` 0.3 for examples and visual tests).
 
 ## Local Commands
 
@@ -14,7 +14,7 @@ fc-ui (crate root `fc_ui`, repository `freefcw/fc-ui`) is a Rust GPUI component 
 - `just run-example slider_styled_demo`
 - `just list-examples`
 
-`just test` runs `cargo test --all-features` so that feature-gated suites (`editor`, `markdown`, `html-render`, `audio`, `qrcode`) are actually exercised; a bare `cargo test` on default features silently skips them. `just test-ci` mirrors this for CI (`--locked`, plus the `gpui/runtime_shaders` feature for hosted macOS runners).
+`just test` runs `cargo test --all-features` so that feature-gated suites (`editor`, `markdown`, `html-render`, `audio`, `qrcode`) are actually exercised; a bare `cargo test` on default features silently skips them. `just test-ci` mirrors this for CI (`--locked`, plus the `gpui_platform/runtime_shaders` feature for hosted macOS runners).
 
 ## GitHub Actions Commands
 
@@ -29,7 +29,7 @@ fc-ui (crate root `fc_ui`, repository `freefcw/fc-ui`) is a Rust GPUI component 
 - `just check-cargo-contract`
 - `just verify-capabilities-ci`
 
-GitHub Actions uses `gpui/runtime_shaders` on hosted macOS runners because the default GPUI Metal shader compilation path can fail when the Metal Toolchain is unavailable. CI Cargo targets use `--locked`, and `just check-platform-ci` verifies the accessibility-enabled library on Linux and Windows.
+GitHub Actions uses `gpui_platform/runtime_shaders` on hosted macOS runners because the default GPUI Metal shader compilation path can fail when the Metal Toolchain is unavailable. CI Cargo targets use `--locked`, and `just check-platform-ci` verifies the accessibility-enabled library on Linux and Windows.
 
 The `Justfile` is the canonical command source for local development and CI targets.
 

@@ -59,7 +59,8 @@ impl FocusTestApp {
                             cx.defer(move |cx| {
                                 if let Some(window) = cx.active_window() {
                                     cx.update_window(window, |_, window, cx| {
-                                        window.focus(&next_input.read(cx).focus_handle(cx));
+                                        let handle = next_input.read(cx).focus_handle(cx);
+                                        window.focus(&handle, cx);
                                     })
                                     .ok();
                                 }
@@ -76,7 +77,8 @@ impl FocusTestApp {
                             cx.defer(move |cx| {
                                 if let Some(window) = cx.active_window() {
                                     cx.update_window(window, |_, window, cx| {
-                                        window.focus(&prev_input.read(cx).focus_handle(cx));
+                                        let handle = prev_input.read(cx).focus_handle(cx);
+                                        window.focus(&handle, cx);
                                     })
                                     .ok();
                                 }
@@ -410,7 +412,7 @@ impl Render for FocusTestApp {
 }
 
 fn main() {
-    Application::new().run(move |cx| {
+    gpui_platform::application().run(move |cx| {
         // Install dark theme
         install_theme(cx, Theme::dark());
 
@@ -432,6 +434,6 @@ fn main() {
             },
             |_window, cx| cx.new(FocusTestApp::new),
         )
-        .unwrap();
+        .detach();
     });
 }

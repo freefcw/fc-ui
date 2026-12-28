@@ -271,7 +271,7 @@ impl Render for SearchInputStyledDemo {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -306,6 +306,6 @@ fn main() {
                 },
                 |window, cx| cx.new(|cx| SearchInputStyledDemo::new(window, cx)),
             )
-            .unwrap();
+            .detach();
         });
 }

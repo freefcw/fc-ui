@@ -31,7 +31,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -54,7 +54,7 @@ fn main() {
                 },
                 |_, cx| cx.new(AudioPlayerDemo::new),
             )
-            .unwrap();
+            .detach();
         });
 }
 
@@ -91,44 +91,40 @@ impl AudioPlayerDemo {
 
         let main_player_for_timer = main_player.clone();
         let compact_for_timer = compact_player.clone();
-        cx.spawn(async move |_this, cx| loop {
+        cx.spawn(async move |this, cx| loop {
             cx.background_executor()
                 .timer(Duration::from_millis(100))
                 .await;
 
-            let main_ok = main_player_for_timer
-                .update(cx, |state, cx| {
-                    if state.is_playing() {
-                        let speed = state.playback_speed().value();
-                        let new_time = state.current_time() + 0.1 * speed;
-                        if new_time >= state.duration() {
-                            state.set_current_time(0.0, cx);
-                            state.set_playing(false, cx);
-                        } else {
-                            state.set_current_time(new_time, cx);
-                        }
-                    }
-                })
-                .is_ok();
-
-            let compact_ok = compact_for_timer
-                .update(cx, |state, cx| {
-                    if state.is_playing() {
-                        let speed = state.playback_speed().value();
-                        let new_time = state.current_time() + 0.1 * speed;
-                        if new_time >= state.duration() {
-                            state.set_current_time(0.0, cx);
-                            state.set_playing(false, cx);
-                        } else {
-                            state.set_current_time(new_time, cx);
-                        }
-                    }
-                })
-                .is_ok();
-
-            if !main_ok && !compact_ok {
+            if this.upgrade().is_none() {
                 break;
             }
+
+            main_player_for_timer.update(cx, |state, cx| {
+                if state.is_playing() {
+                    let speed = state.playback_speed().value();
+                    let new_time = state.current_time() + 0.1 * speed;
+                    if new_time >= state.duration() {
+                        state.set_current_time(0.0, cx);
+                        state.set_playing(false, cx);
+                    } else {
+                        state.set_current_time(new_time, cx);
+                    }
+                }
+            });
+
+            compact_for_timer.update(cx, |state, cx| {
+                if state.is_playing() {
+                    let speed = state.playback_speed().value();
+                    let new_time = state.current_time() + 0.1 * speed;
+                    if new_time >= state.duration() {
+                        state.set_current_time(0.0, cx);
+                        state.set_playing(false, cx);
+                    } else {
+                        state.set_current_time(new_time, cx);
+                    }
+                }
+            });
         })
         .detach();
 

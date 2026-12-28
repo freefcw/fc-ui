@@ -695,7 +695,7 @@ fn render_form_example(
 }
 
 fn main() {
-    Application::new().run(move |cx| {
+    gpui_platform::application().run(move |cx| {
         // Install dark theme
         install_theme(cx, Theme::dark());
 
@@ -717,6 +717,6 @@ fn main() {
             },
             |_window, cx| cx.new(InputDemoApp::new),
         )
-        .unwrap();
+        .detach();
     });
 }

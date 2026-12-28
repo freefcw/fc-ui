@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   # `fmt-check` is host-independent. `build-ci` links the default-feature
-  # library plus `gpui/runtime_shaders` and this package has no bin target, so
+  # library plus `gpui_platform/runtime_shaders` and this package has no bin target, so
   # that link does not need a macos-15 runner. macOS `target_os = "macos"`
   # coverage stays on the `macos` job: `clippy-ci` typechecks `--all-targets`
   # with the same feature, and `test-ci` links and runs the full suite there.

@@ -299,7 +299,7 @@ impl PolishV2Demo {
                     )
                     .child(
                         Popover::new("popover-demo-2")
-                            .anchor(Corner::TopRight)
+                            .anchor(Anchor::TopRight)
                             .trigger(
                                 Button::new("pop-trigger-2", "Popover (Top Right)")
                                     .variant(ButtonVariant::Secondary),
@@ -674,9 +674,7 @@ impl PolishV2Demo {
                             .h(px(70.0))
                             .rounded(px(8.0))
                             .bg(theme.tokens.primary)
-                            .shadow(smallvec::smallvec![theme
-                                .tokens
-                                .glow_shadow(theme.tokens.primary, 1.0)])
+                            .shadow(vec![theme.tokens.glow_shadow(theme.tokens.primary, 1.0)])
                             .flex()
                             .items_center()
                             .justify_center()
@@ -693,7 +691,7 @@ impl PolishV2Demo {
                             .h(px(70.0))
                             .rounded(px(8.0))
                             .bg(rgb(0x3b82f6))
-                            .shadow(smallvec::smallvec![theme
+                            .shadow(vec![theme
                                 .tokens
                                 .glow_shadow(hsla(217.0 / 360.0, 0.91, 0.60, 1.0), 1.5)])
                             .flex()
@@ -712,7 +710,7 @@ impl PolishV2Demo {
                             .h(px(70.0))
                             .rounded(px(8.0))
                             .bg(theme.tokens.destructive)
-                            .shadow(smallvec::smallvec![theme
+                            .shadow(vec![theme
                                 .tokens
                                 .glow_shadow(theme.tokens.destructive, 2.0)])
                             .flex()
@@ -759,7 +757,7 @@ impl PolishV2Demo {
                                     let tokens = theme.tokens.clone();
                                     move |el, delta| {
                                         let ring = tokens.focus_ring_animated(delta);
-                                        el.shadow(smallvec::smallvec![ring])
+                                        el.shadow(vec![ring])
                                     }
                                 },
                             ),
@@ -791,7 +789,7 @@ impl PolishV2Demo {
                                             hsla(262.0 / 360.0, 0.83, 0.58, 1.0),
                                             delta * 2.0,
                                         );
-                                        el.shadow(smallvec::smallvec![shadow])
+                                        el.shadow(vec![shadow])
                                     }
                                 },
                             ),
@@ -968,7 +966,7 @@ fn render_separator(theme: &Theme) -> impl IntoElement {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -993,7 +991,7 @@ fn main() {
                 },
                 |_window, cx| cx.new(PolishV2Demo::new),
             )
-            .unwrap();
+            .detach();
 
             cx.activate(true);
         });

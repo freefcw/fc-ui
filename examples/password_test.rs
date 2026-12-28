@@ -92,7 +92,7 @@ impl Render for PasswordTestApp {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -116,6 +116,6 @@ fn main() {
                 },
                 |_window, cx| cx.new(PasswordTestApp::new),
             )
-            .unwrap();
+            .detach();
         });
 }

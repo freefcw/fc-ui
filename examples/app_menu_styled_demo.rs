@@ -326,7 +326,7 @@ impl Render for AppMenuStyledDemo {
 }
 
 fn main() {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         // Install dark theme
         fc_ui::theme::install_theme(cx, fc_ui::theme::Theme::dark());
 
@@ -419,11 +419,11 @@ fn main() {
             |window, cx| {
                 cx.new(|cx| {
                     let view = AppMenuStyledDemo::new(cx);
-                    window.focus(&view.focus);
+                    window.focus(&view.focus, cx);
                     view
                 })
             },
         )
-        .unwrap();
+        .detach();
     });
 }

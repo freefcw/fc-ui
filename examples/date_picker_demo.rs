@@ -444,7 +444,7 @@ impl Render for DatePickerDemoApp {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -467,6 +467,6 @@ fn main() {
                 },
                 |_, cx| cx.new(|cx| DatePickerDemoApp::new(cx)),
             )
-            .unwrap();
+            .detach();
         });
 }

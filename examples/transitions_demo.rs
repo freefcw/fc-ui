@@ -8,7 +8,7 @@ use gpui::{prelude::FluentBuilder as _, *};
 actions!(transitions_demo, [Quit]);
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         // Initialize fc-ui
         fc_ui::init(cx);
 
@@ -31,7 +31,7 @@ fn main() {
             },
             |window, cx| cx.new(|cx| TransitionsDemo::new(window, cx)),
         )
-        .unwrap();
+        .detach();
     });
 }
 

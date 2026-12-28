@@ -188,7 +188,7 @@ fn main() {
         }
     }
 
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -213,6 +213,6 @@ fn main() {
                 },
                 |_window, cx| cx.new(VirtualListDemoApp::new),
             )
-            .unwrap();
+            .detach();
         });
 }

@@ -1,5 +1,5 @@
 # Canonical command entry points for local development and CI.
-# GitHub Actions uses gpui/runtime_shaders on hosted macOS runners because the
+# GitHub Actions uses gpui_platform/runtime_shaders on hosted macOS runners because the
 # default GPUI Metal shader compilation path can fail when the Metal Toolchain
 # is unavailable.
 
@@ -7,7 +7,7 @@ set unstable
 set lists
 
 cargo := env_var_or_default('CARGO', 'cargo')
-runtime_shaders_feature := env_var_or_default('RUNTIME_SHADERS_FEATURE', 'gpui/runtime_shaders')
+runtime_shaders_feature := env_var_or_default('RUNTIME_SHADERS_FEATURE', 'gpui_platform/runtime_shaders')
 
 default:
     @just --list

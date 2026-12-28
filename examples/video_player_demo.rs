@@ -31,7 +31,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -55,7 +55,7 @@ fn main() {
                 },
                 |_, cx| cx.new(VideoPlayerDemoApp::new),
             )
-            .unwrap();
+            .detach();
         });
 }
 
@@ -72,30 +72,28 @@ impl VideoPlayerDemoApp {
         });
 
         let state_for_timer = player_state.clone();
-        cx.spawn(async move |_this, cx| loop {
+        cx.spawn(async move |this, cx| loop {
             cx.background_executor()
                 .timer(Duration::from_millis(100))
                 .await;
 
-            let should_continue = state_for_timer
-                .update(cx, |state, cx| {
-                    if state.is_playing() {
-                        let speed = state.playback_speed().multiplier() as f64;
-                        let new_time = state.current_time() + 0.1 * speed;
-                        if new_time >= state.duration() {
-                            state.set_current_time(0.0, cx);
-                            state.pause(cx);
-                        } else {
-                            state.set_current_time(new_time, cx);
-                        }
-                    }
-                    state.check_auto_hide(cx);
-                })
-                .is_ok();
-
-            if !should_continue {
+            if this.upgrade().is_none() {
                 break;
             }
+
+            state_for_timer.update(cx, |state, cx| {
+                if state.is_playing() {
+                    let speed = state.playback_speed().multiplier() as f64;
+                    let new_time = state.current_time() + 0.1 * speed;
+                    if new_time >= state.duration() {
+                        state.set_current_time(0.0, cx);
+                        state.pause(cx);
+                    } else {
+                        state.set_current_time(new_time, cx);
+                    }
+                }
+                state.check_auto_hide(cx);
+            });
         })
         .detach();
 

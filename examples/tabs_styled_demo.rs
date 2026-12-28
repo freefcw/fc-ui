@@ -34,7 +34,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -57,7 +57,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| TabsStyledDemo::new()),
             )
-            .unwrap();
+            .detach();
         });
 }
 
@@ -173,7 +173,7 @@ impl Render for TabsStyledDemo {
                                 .variant(TabVariant::Pills)
                                 .bg(theme.tokens.card)
                                 .p(px(24.0))
-                                .shadow(smallvec::smallvec![BoxShadow {
+                                .shadow(vec![BoxShadow {
                                     offset: point(px(0.0), px(4.0)),
                                     blur_radius: px(12.0),
                                     spread_radius: px(0.0),
@@ -302,7 +302,7 @@ impl Render for TabsStyledDemo {
                                 .border_color(theme.tokens.border)
                                 .rounded(px(12.0))
                                 .p(px(20.0))
-                                .shadow(smallvec::smallvec![BoxShadow {
+                                .shadow(vec![BoxShadow {
                                     offset: point(px(0.0), px(2.0)),
                                     blur_radius: px(8.0),
                                     spread_radius: px(0.0),

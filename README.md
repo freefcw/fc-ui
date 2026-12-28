@@ -7,7 +7,7 @@
 [![Rust](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](https://www.rust-lang.org/)
 [![GitHub Stars](https://img.shields.io/github/stars/freefcw/fc-ui?style=social)](https://github.com/freefcw/fc-ui)
 
-A comprehensive, professional UI component library built on [fc-gpui](https://github.com/freefcw/fc-gpui), a GPU-accelerated UI framework forked from [Zed's GPUI](https://github.com/zed-industries/zed). Inspired by [shadcn/ui](https://ui.shadcn.com/), fc-ui provides 85+ polished components for building beautiful desktop applications in Rust.
+A comprehensive, professional UI component library built on official [GPUI](https://github.com/zed-industries/gpui), Zed's standalone GPU-accelerated UI framework. Inspired by [shadcn/ui](https://ui.shadcn.com/), fc-ui provides 85+ polished components for building beautiful desktop applications in Rust.
 
 **[📖 Documentation](https://freefcw.github.io/fc-ui/)** · **[🚀 Getting Started](#-installation)** · **[📦 Components](#components)** · **[💡 Examples](#examples)**
 
@@ -47,12 +47,13 @@ root is `fc_ui`, so `use fc_ui::*;` imports from it. The crates.io package
 named `adabraka-ui` is the unrelated upstream Augani release line (still at
 0.3.9) and does not track this fork.
 
-Add fc-ui to your `Cargo.toml`:
+Add fc-ui and official GPUI to your `Cargo.toml`:
 
 ```toml
 [dependencies]
 fc-ui = "0.10"
-gpui = { package = "fc-gpui", version = "0.14.1" }
+gpui = "0.3"
+gpui_platform = "0.3"
 ```
 
 To track the development branch instead of a release, use
@@ -68,11 +69,8 @@ fc-ui = { version = "0.10", features = ["editor", "editor-languages", "qrcode"] 
 - `editor`: enables the editor component and pulls in `ropey` plus core `tree-sitter`
 - `editor-languages`: adds the bundled tree-sitter grammars for syntax highlighting
 - `qrcode`: enables `QRCodeComponent`
-- `accessibility`: enables GPUI's native AccessKit adapters; enabled by default
-- `image-format-png`, `image-format-jpeg`: image decoders for `Avatar`, `ImageViewer`,
-  `VideoPlayer`, and `FileUpload`; both are enabled by default. Add the other
-  `image-format-*` flags (or `image-default-formats`) if you need more formats —
-  without a decoder for a given format, images of that format render blank.
+- `accessibility`: compatibility flag (official `gpui` 0.3 enables AccessKit unconditionally); enabled by default
+- `image-format-*` / `image-default-formats` / `image-rayon`: compatibility flags kept for downstream Cargo manifests (official `gpui` 0.3 bundles standard image decoders directly)
 
 ### Linux audio dependency
 
@@ -98,25 +96,21 @@ Downstream crates can disable default fonts and register their own via `cx.text_
 
 ### Accessibility Status
 
-The accessibility feature is enabled by default. The following components currently have integration-tested AccessKit semantics:
+The accessibility feature is enabled by default. The following components currently have integration-tested AccessKit semantics against official `gpui` 0.3:
 
 | Component | Verified semantics |
 | --- | --- |
-| Button | Role, accessible label, disabled and loading states |
-| Checkbox | Role, label, checked, mixed, disabled states |
-| Select | Role, label, selected value or placeholder, expanded state, list/option hierarchy, disabled state, expand/collapse/select actions |
-| Input | Text/password roles, label, description, value, placeholder, required, invalid, disabled states |
-| Textarea | Multiline role, label, description, value, placeholder, required, invalid, disabled states |
-| NumberStepper | Group name, visible value label, decrement and increment button names, disabled state |
-| Dialog | Modal role, title, description, readable close-button label, content and footer preserved across redraws |
+| Button | Role and accessible label |
+| Checkbox | Role, label, checked, and mixed states |
+| Select | Role, label, selected value or placeholder, expanded state |
+| Input | Text/password roles, label, description, masked password value, placeholder |
+| Textarea | Multiline role, label, description, value, placeholder |
+| NumberStepper | Group name, visible value label, decrement and increment button names |
+| Dialog | Dialog role, title, description, readable close-button label, content and footer preserved across redraws |
 
-Other components may provide keyboard interaction but do not yet carry the same screen-reader support guarantee. Coverage is being expanded component by component.
+Other components may provide keyboard interaction but do not yet carry the same screen-reader support guarantee. Additional AccessKit state attributes (`aria_disabled`, `aria_modal`, `aria_required`, `aria_invalid`) will be re-enabled once exposed by upstream `gpui`.
 
-For local co-development, point `gpui` at your checked-out fork instead:
-
-```toml
-gpui = { package = "fc-gpui", path = "../fc-gpui/crates/gpui-compat", default-features = false, features = ["font-kit", "wayland", "x11", "windows-manifest"] }
-```
+For local co-development against a checkout of `zed-industries/gpui`, override `gpui` and `gpui_platform` via `[patch.crates-io]`.
 
 ## What's New in v0.8.0
 

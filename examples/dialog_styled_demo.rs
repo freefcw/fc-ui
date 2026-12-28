@@ -33,7 +33,7 @@ impl gpui::AssetSource for Assets {
 }
 
 fn main() {
-    Application::new()
+    gpui_platform::application()
         .with_assets(Assets {
             base: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         })
@@ -73,7 +73,7 @@ fn main() {
                     })
                 },
             )
-            .unwrap();
+            .detach();
 
             // Example 2: Custom Background Color
             cx.open_window(
@@ -107,7 +107,7 @@ fn main() {
                     })
                 },
             )
-            .unwrap();
+            .detach();
 
             // Example 3: Custom Border
             cx.open_window(
@@ -142,7 +142,7 @@ fn main() {
                     })
                 },
             )
-            .unwrap();
+            .detach();
 
             // Example 4: Custom Border Radius
             cx.open_window(
@@ -176,7 +176,7 @@ fn main() {
                     })
                 },
             )
-            .unwrap();
+            .detach();
 
             // Example 5: Combined Styling
             cx.open_window(
@@ -223,6 +223,6 @@ fn main() {
                     })
                 },
             )
-            .unwrap();
+            .detach();
         });
 }

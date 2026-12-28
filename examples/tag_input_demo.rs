@@ -190,7 +190,7 @@ impl Render for TagInputDemo {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         fc_ui::init(cx);
         install_theme(cx, Theme::dark());
 
@@ -207,7 +207,7 @@ fn main() {
             },
             |_, cx| cx.new(TagInputDemo::new),
         )
-        .unwrap();
+        .detach();
 
         cx.activate(true);
     });

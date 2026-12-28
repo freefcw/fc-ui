@@ -390,7 +390,7 @@ impl Render for CustomInputApp {
 }
 
 fn main() {
-    Application::new().run(move |cx| {
+    gpui_platform::application().run(move |cx| {
         // Install dark theme
         install_theme(cx, Theme::dark());
 
@@ -412,6 +412,6 @@ fn main() {
             },
             |_window, cx| cx.new(CustomInputApp::new),
         )
-        .unwrap();
+        .detach();
     });
 }

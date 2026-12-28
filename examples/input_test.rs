@@ -109,7 +109,7 @@ impl Render for InputTestApp {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    gpui_platform::application().run(|cx: &mut App| {
         // Initialize input key bindings
         input::init(cx);
 
@@ -123,6 +123,6 @@ fn main() {
             },
             |_window, cx| cx.new(InputTestApp::new),
         )
-        .unwrap();
+        .detach();
     });
 }
